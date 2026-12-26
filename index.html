@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#147858"/>
+<meta name="description" content="ملخصات دراسية مرتبة لثاني ثانوي، الفصل الدراسي الأول."/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<link rel="icon" href="./icon.png"/>
+<link rel="apple-touch-icon" href="./icon.png"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="stylesheet" href="./style.css"/>
+<title>المذاكر الذكي</title>
+<script defer src="./catalog.js"></script>
+<script defer src="./pdf.js"></script>
+<script defer src="./exam-bank.js"></script>
+<script defer src="./exam.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body><main class="shell">
+<header class="header"><div class="logo" aria-hidden="true">م</div><div><h1>المذاكر الذكي</h1><p>ثاني ثانوي · الفصل الدراسي الأول</p></div></header>
+<form class="workspace" id="study-form">
+<section class="panel"><h2>ماذا تريد أن تراجع؟</h2><div class="modes"><button type="button" class="modeActive" id="study-summary"><strong>ملخص دراسي</strong><small>مراجعة القوانين والمفاهيم</small></button><button type="button" class="mode" id="study-exam"><strong>اختبار تدريبي</strong><small>أسئلة ومساحة للحل، ثم الإجابات</small></button></div></section>
+<section class="panel"><h2>اختر المادة</h2><div class="subjects" id="subjects"></div></section>
+<section class="panel"><div class="sectionHeading"><h2>حدد محتوى الاختبار</h2><span class="count" id="lesson-count">0 درس</span></div>
+<div class="segment"><button id="by-lessons" class="on" type="button">حسب الدروس</button><button id="by-pages" type="button">حسب الصفحات</button></div>
+<div id="lesson-picker"><div class="searchRow"><input id="query" type="search" placeholder="ابحث عن اسم الدرس أو رقمه" aria-label="ابحث عن اسم الدرس أو رقمه"/><button type="button" id="select-all" class="textButton">تحديد الكل</button></div><div class="list" id="lesson-list"></div></div>
+<div id="page-picker" hidden><div class="fields"><label>من صفحة الكتاب<input id="from" type="number" min="1" inputmode="numeric" placeholder="83"/></label><label>إلى صفحة الكتاب<input id="to" type="number" min="1" inputmode="numeric" placeholder="96"/></label></div><p class="note" id="page-note">استخدم رقم الصفحة المطبوع في الكتاب. يختار التطبيق الدروس التي تتقاطع مع تحديدك.</p><div class="selectedNames" id="page-lessons"></div></div>
+</section>
+<section class="panel"><div id="summary-options"><h2>نوع الملخص</h2><div class="modes">
+<button type="button" class="modeActive" id="full"><strong>ملخص شامل</strong><small>القوانين والمفاهيم والأمثلة والتمارين</small></button>
+<button type="button" class="mode" id="short"><strong>ملخص مختصر</strong><small>أهم المعلومات للمراجعة السريعة</small></button></div></div>
+<div id="exam-options" hidden><h2>عدد الأسئلة</h2><div class="exam-counts" id="exam-counts"><button type="button" data-count="6" class="mode">6 أسئلة</button><button type="button" data-count="10" class="modeActive">10 أسئلة</button><button type="button" data-count="12" class="mode">12 سؤالًا</button><button type="button" data-count="15" class="mode">15 سؤالًا</button></div><p class="note" id="exam-note"></p></div>
+<p class="error" id="error" role="alert" hidden></p>
+<div class="progress" id="progress" hidden aria-label="تقدم تجهيز الملف"><div id="bar"></div></div><p class="status" id="status" aria-live="polite"></p>
+<div class="actionRow"><span id="selection-count">0 درس · 0 صفحة PDF</span><button class="primary" id="generate" type="submit" disabled>إنشاء الملخص PDF</button></div>
+<p class="sourceNote">المحتوى من إعداد مستقل للمراجعة والتدريب؛ يُراجع مع الكتاب المدرسي.</p>
+</section></form>
+<section class="result" id="result" hidden><div class="resultHeading"><div><h2 id="result-title">ملخصك جاهز</h2><p id="result-info"></p></div><a class="primary" id="download" download>تحميل PDF</a><a class="openLink" id="open" target="_blank" rel="noopener">فتح الملف</a></div><p class="downloadHint">إذا لم تظهر المعاينة على الجوال، استخدم زر فتح الملف أو تحميل PDF.</p><iframe class="preview" id="preview" title="معاينة ملف PDF"></iframe></section>
+<footer class="footer">المطور: يزن الشلوي</footer></main></body></html>
