@@ -9,18 +9,24 @@
 <link rel="icon" href="./icon.png"/>
 <link rel="apple-touch-icon" href="./icon.png"/>
 <link rel="manifest" href="./manifest.json"/>
-<link rel="stylesheet" href="./style.css"/>
+<link rel="stylesheet" href="./style.css?v=3"/>
 <title>المذاكر الذكي</title>
-<script defer src="./catalog.js"></script>
-<script defer src="./pdf.js"></script>
-<script defer src="./exam-bank.js"></script>
-<script defer src="./exam.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="./catalog.js?v=3"></script>
+<script defer src="./pdf.js?v=3"></script>
+<script defer src="./exam-bank.js?v=3"></script>
+<script defer src="./objective-bank.js?v=3"></script>
+<script defer src="./exam.js?v=3"></script>
+<script defer src="./interactive.js?v=3"></script>
+<script defer src="./app.js?v=3"></script>
 </head>
 <body><main class="shell">
 <header class="header"><div class="logo" aria-hidden="true">م</div><div><h1>المذاكر الذكي</h1><p>ثاني ثانوي · الفصل الدراسي الأول</p></div></header>
+<nav class="featureNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study">المذاكرة والاختبارات</button><button type="button" id="nav-laws">مكتبة القوانين</button><button type="button" id="nav-review">مراجعة الأخطاء <span id="review-badge">0</span></button></nav>
+<section class="panel featurePanel" id="laws-panel" hidden></section>
+<section class="panel featurePanel" id="review-panel" hidden></section>
+<section class="panel featurePanel" id="quiz-panel" hidden tabindex="-1"></section>
 <form class="workspace" id="study-form">
-<section class="panel"><h2>ماذا تريد أن تراجع؟</h2><div class="modes"><button type="button" class="modeActive" id="study-summary"><strong>ملخص دراسي</strong><small>مراجعة القوانين والمفاهيم</small></button><button type="button" class="mode" id="study-exam"><strong>اختبار تدريبي</strong><small>أسئلة ومساحة للحل، ثم الإجابات</small></button></div></section>
+<section class="panel"><h2>ماذا تريد أن تراجع؟</h2><div class="modes"><button type="button" class="modeActive" id="study-summary"><strong>ملخص دراسي</strong><small>مراجعة القوانين والمفاهيم</small></button><button type="button" class="mode" id="study-exam"><strong>اختبار PDF</strong><small>أسئلة وحلول للطباعة</small></button><button type="button" class="mode" id="study-interactive"><strong>اختبار تفاعلي</strong><small>حل وتصحيح ومراجعة الأخطاء</small></button></div></section>
 <section class="panel"><h2>اختر المادة</h2><div class="subjects" id="subjects"></div></section>
 <section class="panel"><div class="sectionHeading"><h2>حدد محتوى الاختبار</h2><span class="count" id="lesson-count">0 درس</span></div>
 <div class="segment"><button id="by-lessons" class="on" type="button">حسب الدروس</button><button id="by-pages" type="button">حسب الصفحات</button></div>
@@ -30,7 +36,8 @@
 <section class="panel"><div id="summary-options"><h2>نوع الملخص</h2><div class="modes">
 <button type="button" class="modeActive" id="full"><strong>ملخص شامل</strong><small>القوانين والمفاهيم والأمثلة والتمارين</small></button>
 <button type="button" class="mode" id="short"><strong>ملخص مختصر</strong><small>أهم المعلومات للمراجعة السريعة</small></button></div></div>
-<div id="exam-options" hidden><h2>عدد الأسئلة</h2><div class="exam-counts" id="exam-counts"><button type="button" data-count="6" class="mode">6 أسئلة</button><button type="button" data-count="10" class="modeActive">10 أسئلة</button><button type="button" data-count="12" class="mode">12 سؤالًا</button><button type="button" data-count="15" class="mode">15 سؤالًا</button></div><p class="note" id="exam-note"></p></div>
+<div id="exam-options" hidden><h2>نوع الأسئلة</h2><div class="exam-types" id="exam-types"><button type="button" data-type="mixed" class="modeActive">متنوعة</button><button type="button" data-type="mc" class="mode">اختيار من متعدد</button><button type="button" data-type="tf" class="mode">صح أو خطأ</button><button type="button" data-type="open" class="mode" id="open-type">مقالي</button></div>
+<h2 class="spaced">عدد الأسئلة</h2><div class="exam-counts" id="exam-counts"><button type="button" data-count="5" class="mode">5 سؤال</button><button type="button" data-count="10" class="mode">10 سؤال</button><button type="button" data-count="15" class="mode">15 سؤال</button><button type="button" data-count="20" class="mode">20 سؤال</button><button type="button" data-count="30" class="mode">30 سؤال</button><button type="button" data-count="40" class="mode">40 سؤال</button><button type="button" data-count="50" class="mode">50 سؤال</button><button type="button" data-count="60" class="mode">60 سؤال</button><button type="button" data-count="9999" class="mode">كل المتاح</button></div><p class="note" id="exam-note"></p></div>
 <p class="error" id="error" role="alert" hidden></p>
 <div class="progress" id="progress" hidden aria-label="تقدم تجهيز الملف"><div id="bar"></div></div><p class="status" id="status" aria-live="polite"></p>
 <div class="actionRow"><span id="selection-count">0 درس · 0 صفحة PDF</span><button class="primary" id="generate" type="submit" disabled>إنشاء الملخص PDF</button></div>

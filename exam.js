@@ -2,22 +2,57 @@
 "use strict";
 const W=794,H=1123,S=2;
 const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-function select(subject,lessons,wanted){
- const sets=lessons.map(l=>({id:l.id,items:shuffle(ExamBank.questions[subject][l.id]||[])})).filter(x=>x.items.length);
+function pool(subject,lesson,type,interactive){
+ const obj=ObjectiveBank[subject][lesson.id]||[];
+ if(type==="mc"||type==="tf")return obj.filter(q=>q.type===type);
+ if(type==="open")return interactive?[]:(ExamBank.questions[subject][lesson.id]||[]).map(q=>({...q,type:"open"}));
+ return [...obj,...(interactive?[]:(ExamBank.questions[subject][lesson.id]||[]).map(q=>({...q,type:"open"})))];
+}
+function available(subject,lessons,type="mixed",interactive=false){return lessons.reduce((n,l)=>n+pool(subject,l,type,interactive).length,0);}
+function select(subject,lessons,wanted,type="mixed",interactive=false){
+ const sets=lessons.map(l=>({id:l.id,items:shuffle(pool(subject,l,type,interactive))})).filter(x=>x.items.length);
  const size=Math.min(wanted,sets.reduce((n,s)=>n+s.items.length,0));
- // Cover as many different selected lessons as possible, evenly sampling a long range.
+ if(!size)return [];
  const chosen=sets.length>size?Array.from({length:size},(_,i)=>sets[Math.floor((i+0.5)*sets.length/size)]):sets;
- const result=[];
+ const result=[];const counts={mc:0,tf:0,open:0};
  while(result.length<size){
   let progress=0;
   for(const set of chosen){
    if(!set.items.length)continue;
-   result.push(set.items.pop());progress++;
+   const types=type==="mixed"?["mc","tf",...(interactive?[]:["open"])]:[type];
+   types.sort((a,b)=>counts[a]-counts[b]);
+   let idx=-1;
+   for(const t of types){idx=set.items.findIndex(q=>q.type===t);if(idx>=0)break;}
+   if(idx<0)idx=0;
+   const q=set.items.splice(idx,1)[0];counts[q.type]++;
+   result.push(q.type==="mc"?{...q,options:shuffle(q.options)}:q);
+   progress++;
    if(result.length===size)break;
   }
   if(!progress)break;
  }
  return result;
+}
+function textLines(ctx,txt,max){
+ const lines=[];let line="";
+ for(const word of txt.split(/\s+/)){const t=line?line+" "+word:word;if(ctx.measureText(t).width>max&&line){lines.push(line);line=word;}else line=t;}
+ if(line)lines.push(line);return lines;
+}
+function isolateMath(s){return s.replace(/[A-Za-z0-9(\[√∛⌊∣−±Δθλνπτω][A-Za-z0-9²³¹⁴⁵⁶⁺⁻₁₂₃₄₅₆√∛∣≠≤≥⌊⌋Δθλνπτω°±½×÷·=<>+−*/^.,;()\[\]{}%→∘– -]*/g,x=>{const t=x.trimEnd();return "\u2066"+t+"\u2069"+x.slice(t.length);});}
+function objectiveAsset(q,answer){
+ const c=document.createElement("canvas");c.width=658*S;c.height=300*S;const ctx=c.getContext("2d");
+ ctx.scale(S,S);ctx.fillStyle="#fff";ctx.fillRect(0,0,658,300);
+ ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="top";ctx.fillStyle="#17384b";
+ let y=4;
+ const draw=(text,size,bold,color)=>{ctx.font=(bold?"bold ":"")+size+"px StudyArabic, Arial, sans-serif";ctx.fillStyle=color;for(const line of textLines(ctx,isolateMath(text),640)){ctx.fillText(line,650,y);y+=size+9;}};
+ if(answer){draw("الإجابة: "+q.answer,19,true,"#147858");draw(q.explanation,17,false,"#17384b");}
+ else {
+  draw((q.type==="tf"?"صح أم خطأ: ":"اختر الإجابة الصحيحة: ")+q.prompt,19,true,"#17384b");
+  for(let i=0;i<q.options.length;i++)draw(["أ. ","ب. ","ج. ","د. "][i]+q.options[i],17,false,"#17384b");
+ }
+ const h=Math.ceil(y+4);if(h>300)throw Error("سؤال طويل جدًا للطباعة.");
+ const cut=document.createElement("canvas");cut.width=c.width;cut.height=h*S;cut.getContext("2d").drawImage(c,0,0);
+ return {w:658,h,png:cut.toDataURL("image/png").split(",")[1]};
 }
 function paginate(items,size){return Array.from({length:Math.ceil(items.length/size)},(_,i)=>items.slice(i*size,(i+1)*size));}
 function browserAdapter(){
@@ -29,8 +64,12 @@ function browserAdapter(){
 }
 async function render(subject,questions,adapter=browserAdapter()){
  if(!questions.length)throw Error("لا توجد أسئلة لهذا التحديد.");
- const qPages=paginate(questions.map((x,i)=>({...x,n:i+1})),3);
- const answerPages=paginate(questions.map((x,i)=>({...x,n:i+1})),questions.length<=6?6:Math.ceil(questions.length/2));
+ if(document.fonts&&questions.some(q=>q.type==="mc"||q.type==="tf"))await Promise.all([document.fonts.load("400 17px StudyArabic"),document.fonts.load("700 19px StudyArabic")]);
+ const entries=questions.map((x,i)=>x.type==="open"||!x.type?{...x,n:i+1}:{...x,n:i+1,q:objectiveAsset(x,false),a:objectiveAsset(x,true)});
+ const qPages=paginate(entries,3);
+ const answerPages=[];let group=[],height=0;
+ for(const entry of entries){const h=entry.a.h+22;if(group.length&&(height+h>850||group.length===9)){answerPages.push(group);group=[];height=0;}group.push(entry);height+=h;}
+ if(group.length)answerPages.push(group);
  const pages=[...qPages.map(q=>({q,answer:false})),...answerPages.map(q=>({q,answer:true}))];
  const headers=await Promise.all(ExamBank.headers[subject].map(adapter.image));
  const footer=await adapter.image(ExamBank.footer);
@@ -63,8 +102,8 @@ async function render(subject,questions,adapter=browserAdapter()){
     ctx.strokeStyle="#d7e3e9";ctx.lineWidth=1.1;ctx.strokeRect(44,y,706,h-12);
     num(ctx,e.n,733,y+22,false);
     const im=await adapter.image(e.q);
-    ctx.drawImage(im,44,y+10,e.q.w,e.q.h);
-    const lineStart=Math.max(y+e.q.h+26,y+100);
+    const factor=Math.min(1,230/e.q.h);ctx.drawImage(im,702-e.q.w*factor,y+10,e.q.w*factor,e.q.h*factor);
+    const lineStart=Math.max(y+e.q.h*factor+26,y+100);
     ctx.strokeStyle="#b9cbd1";ctx.lineWidth=0.8;
     for(let ly=lineStart;ly<y+h-25;ly+=38){ctx.beginPath();ctx.moveTo(64,ly);ctx.lineTo(725,ly);ctx.stroke();}
     y+=h;
@@ -79,5 +118,5 @@ function num(ctx,n,x,y,answer){
  ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=answer?"#147858":"#175981";ctx.font="bold 17px Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(n),x,y+1);ctx.textBaseline="alphabetic";
 }
-globalThis.StudyExam={select,render,paginate};
+globalThis.StudyExam={select,available,render,paginate};
 })();
