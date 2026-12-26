@@ -29,6 +29,35 @@ function tabs(target,selected,change,includeAll=false){
  for(const [id,label] of list){const b=btn(label,id===selected?"modeActive":"mode",()=>change(id));b.setAttribute("aria-pressed",String(id===selected));row.append(b);}target.append(row);
 }
 function normalize(s){return s.trim().toLowerCase().replace(/[أإآ]/g,"ا").replace(/[\u064B-\u065F]/g,"");}
+function renderLawFormula(card,item,subject){
+ const rows=globalThis.LawLayout?.[subject]?.[item.title];
+ if(!rows?.length){
+  const formula=txt(card,"div","formulaBox",item.formula);
+  formula.dir=/[\u0600-\u06ff]/.test(item.formula)?"rtl":"ltr";
+  return;
+ }
+ const box=node("div","formulaBox mathStack");
+ box.setAttribute("aria-label",item.formula);
+ for(const r of rows){
+  if(r.kind==="math"){
+   const row=node("div","mathRow");row.dir="ltr";
+   // Only pre-rendered, local, static law markup; no user input is injected.
+   row.innerHTML=r.html;box.append(row);
+  }else if(r.kind==="text"){
+   const row=txt(box,"div","formulaPlain",r.text);row.dir="rtl";
+  }else if(r.kind==="fraction"){
+   const label=txt(box,"div","fractionLabel",r.label);label.dir="auto";
+   const row=node("div","fractionRow");row.dir="ltr";
+   const frac=node("div","arabicFraction");frac.dir="rtl";
+   txt(frac,"div","fractionNumerator",r.numerator);
+   txt(frac,"div","fractionDenominator",r.denominator);
+   row.append(frac);
+   if(r.suffix)txt(row,"span","fractionSuffix",r.suffix);
+   box.append(row);
+  }
+ }
+ card.append(box);
+}
 function renderLaws(){
  const p=$("laws-panel");p.replaceChildren();txt(p,"h2","","مكتبة القوانين والعلاقات");
  txt(p,"p","note","ابحث عن القانون أو رقم الدرس. للأحياء: العلاقات والمفاهيم الأساسية.");
@@ -42,7 +71,7 @@ function renderLaws(){
    const card=node("article","lawCard");
    txt(card,"small","muted",item.lesson+" · "+lessonName({subject:lawSub,lesson:item.lesson}));
    txt(card,"h3","",item.title);
-   const formula=txt(card,"div","formulaBox",item.formula);formula.dir=lawSub==="biology"&&/[\u0600-\u06ff]/.test(item.formula)?"rtl":"ltr";
+   renderLawFormula(card,item,lawSub);
    txt(card,"p","lawDesc",item.description);list.append(card);
   }
   if(!items.length)txt(list,"p","empty","ما فيه قوانين مطابقة.");
