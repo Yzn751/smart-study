@@ -35,3 +35,28 @@ html{margin:0;background:#f3f6f8}body{margin:0}button,input{font:inherit}button{
 .fractionDenominator{padding:7px 9px 2px}
 .fractionSuffix{font-size:20px;font-weight:600;white-space:nowrap}
 @media(max-width:420px){.formulaBox.mathStack{padding:13px 7px;gap:8px}.mathRow .katex{font-size:22px}}
+
+.featureNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.periodLegend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.periodChip{border:1px solid #b8c8c3;border-radius:20px;padding:7px 10px;font-weight:bold;font-size:12px}
+.periodChip[aria-pressed=true]{outline:2px solid #174b39}
+.periodScroll{overflow-x:auto;max-width:100%;padding:4px 2px 10px}
+.periodGrid{display:grid;grid-template-columns:repeat(18,64px);grid-template-rows:repeat(7,74px) 16px repeat(2,74px);gap:4px;width:max-content}
+.elementCell{border:1px solid #acbdba;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#152d26;line-height:1.2;padding:3px;cursor:pointer}
+.elementCell small{font-size:11px;align-self:flex-start}.elementCell strong{font:bold 22px Arial,sans-serif}.elementCell span{font-size:10px;line-height:1.2}
+.elementSelected{outline:3px solid #164c3b;outline-offset:-2px}.elementDim{opacity:.23}.elementStub{font:12px Arial;display:grid;place-items:center;color:#64756f}
+.alkali{background:#ffd6bb}.alkaline{background:#fff0b3}.transition{background:#d5e4f9}.post{background:#dbdfec}.metalloid{background:#c9e8be}.nonmetal{background:#bcf1e5}.halogen{background:#fce0af}.noble{background:#e6d6f9}.lanthanide{background:#f7d8e9}.actinide{background:#f2d3ca}
+.elementDetail{border:1px solid var(--line);border-radius:13px;padding:14px;background:white}
+.elementHero{display:flex;align-items:center;gap:14px;border-radius:10px;padding:12px}
+.elementBig{width:70px;height:70px;border-radius:10px;background:#ffffffa8;display:grid;place-items:center;font:bold 36px Arial}
+.elementName{font-size:23px;font-weight:bold}
+.elementFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.elementFact{display:flex;flex-direction:column;gap:5px;background:#f2f7f4;padding:12px;border-radius:9px;overflow-wrap:anywhere}
+.elementFact small{font-size:12px;color:var(--muted)}.elementFact strong{font-size:17px}
+.photoInput{max-width:100%;background:#f3f7f5;border:1px solid var(--line);border-radius:9px;padding:13px;font-size:14px}
+.photoPreview{display:block;max-width:100%;max-height:320px;object-fit:contain;margin:12px auto;border-radius:12px}.photoPreview[hidden]{display:none}
+.photoText{width:100%;resize:vertical;border:1px solid #c5d9d1;border-radius:10px;font-family:inherit;font-size:16px;line-height:1.6;padding:13px;box-sizing:border-box}
+.photoMatches{margin-top:18px}
+@media(max-width:680px){.featureNav{grid-template-columns:repeat(2,minmax(0,1fr))}.featureNav button:first-child{grid-column:1/-1}.elementFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.photoPicker{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:14px;font-weight:600}.photoPicker input{width:100%;box-sizing:border-box}

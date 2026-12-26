@@ -9,7 +9,7 @@
 <link rel="icon" href="./icon.png"/>
 <link rel="apple-touch-icon" href="./icon.png"/>
 <link rel="manifest" href="./manifest.json"/>
-<link rel="stylesheet" href="./style.css?v=31"/>
+<link rel="stylesheet" href="./style.css?v=4"/>
 <title>المذاكر الذكي</title>
 <script defer src="./catalog.js?v=3"></script>
 <script defer src="./pdf.js?v=3"></script>
@@ -17,14 +17,18 @@
 <script defer src="./objective-bank.js?v=3"></script>
 <script defer src="./exam.js?v=3"></script>
 <script defer src="./law-layout.js?v=31"></script>
-<script defer src="./interactive.js?v=31"></script>
+<script defer src="./elements.js?v=4"></script>
+<script defer src="./extras.js?v=4"></script>
+<script defer src="./interactive.js?v=4"></script>
 <script defer src="./app.js?v=3"></script>
 </head>
 <body><main class="shell">
 <header class="header"><div class="logo" aria-hidden="true">م</div><div><h1>المذاكر الذكي</h1><p>ثاني ثانوي · الفصل الدراسي الأول</p></div></header>
-<nav class="featureNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study">المذاكرة والاختبارات</button><button type="button" id="nav-laws">مكتبة القوانين</button><button type="button" id="nav-review">مراجعة الأخطاء <span id="review-badge">0</span></button></nav>
+<nav class="featureNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study">المذاكرة والاختبارات</button><button type="button" id="nav-laws">مكتبة القوانين</button><button type="button" id="nav-review">مراجعة الأخطاء <span id="review-badge">0</span></button><button type="button" id="nav-photo">صوّر سؤالك</button><button type="button" id="nav-periodic">الجدول الدوري</button></nav>
 <section class="panel featurePanel" id="laws-panel" hidden></section>
 <section class="panel featurePanel" id="review-panel" hidden></section>
+<section class="panel featurePanel" id="photo-panel" hidden></section>
+<section class="panel featurePanel" id="periodic-panel" hidden></section>
 <section class="panel featurePanel" id="quiz-panel" hidden tabindex="-1"></section>
 <form class="workspace" id="study-form">
 <section class="panel"><h2>ماذا تريد أن تراجع؟</h2><div class="modes"><button type="button" class="modeActive" id="study-summary"><strong>ملخص دراسي</strong><small>مراجعة القوانين والمفاهيم</small></button><button type="button" class="mode" id="study-exam"><strong>اختبار PDF</strong><small>أسئلة وحلول للطباعة</small></button><button type="button" class="mode" id="study-interactive"><strong>اختبار تفاعلي</strong><small>حل وتصحيح ومراجعة الأخطاء</small></button></div></section>
