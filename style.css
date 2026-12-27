@@ -145,3 +145,34 @@ html{margin:0;background:#f3f6f8}body{margin:0}button,input{font:inherit}button{
 .groupChoice.selected{background:#e3f4e9;border:2px solid #147858;color:#115b40;padding:14px;font-weight:700}
 #group-panel button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:640px){.groupGrid{grid-template-columns:1fr}.groupCard{padding:14px}.groupStats strong{font-size:21px}.groupTable{font-size:13px}.groupActions button{min-width:90px}}
+
+/* V8: consistent Arabic typography and responsive subject selection */
+@font-face{font-family:StudyUI;src:url('./ui-arabic-regular.ttf') format('truetype');font-weight:400 500;font-display:swap}
+@font-face{font-family:StudyUI;src:url('./ui-arabic-bold.ttf') format('truetype');font-weight:600 900;font-display:swap}
+body,button,input,select,textarea,.appSplash{font-family:StudyUI,Tahoma,Arial,sans-serif!important;letter-spacing:0}
+body{font-size:16px;line-height:1.8} h1,h2,h3,strong{line-height:1.6} .brand h1{letter-spacing:0}
+.logo,.appSplashMark{object-fit:cover;border:0;background:none}
+.appSplashMark{width:116px!important;height:116px!important;border-radius:31px!important}
+.header{flex-wrap:wrap;gap:12px}.brand{flex:1;min-width:0}.brand p{white-space:normal;line-height:1.65}
+.profileChange{border:1px solid #d9e6de;color:#17684d;background:white;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:700}
+.subjects{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.subjects button.subjectIdle,.subjects button.subjectActive{display:flex!important;align-items:center;justify-content:flex-start!important;text-align:right;gap:13px;min-height:98px;padding:14px!important;width:100%;border-radius:17px!important;min-width:0}
+.subjects .subjectActive{background:#e8f6ee!important;border:2px solid #258461!important;box-shadow:0 0 0 2px #25846110}
+.subjects .subjectIdle{background:#fff;border:1px solid #dfe8e2}
+.subjectIcon{width:60px!important;height:60px!important;object-fit:contain;flex:0 0 60px;border-radius:13px}
+.subjectInfo{display:flex;flex-direction:column;flex:1;min-width:0;gap:4px}
+.subjectInfo strong{font-size:17px;font-weight:700;white-space:normal;overflow-wrap:break-word}
+.subjectInfo small{font-size:12px;font-weight:400;color:#566a61;line-height:1.65}
+.subjectMark{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;border:1.5px solid #a7b9af;flex-shrink:0}
+.subjectActive .subjectMark{border-color:#258461;background:#258461;color:white}
+.subjectActive .subjectMark::after{content:"✓";font-size:14px;font-family:Arial}
+.groupRoleGrid,.groupRoles,.roleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0}
+.roleCard{display:flex;align-items:center;gap:16px;border:1px solid #dce5df;border-radius:20px;padding:24px;background:#fff;text-align:right;min-width:0;box-shadow:0 5px 18px #213e2610}
+.roleCard:hover,.roleCard:focus-visible{border-color:#2b8863;background:#f0f9f4}
+.roleIcon{width:80px;height:80px;object-fit:contain;border-radius:18px;flex:none}
+.roleCopy{display:flex;flex-direction:column;gap:6px;text-align:right}.roleCopy strong{font-size:21px;color:#155b43}.roleCopy small{color:#526b5d;font-size:13px}.roleAction{font-weight:700;font-size:13px;color:#187753}
+.groupChapter{border:1px solid #d9e6dd;border-radius:12px;margin:10px 0;padding:10px;background:#fff}.groupChapterTitle{font-weight:700;cursor:pointer;color:#215b45}.groupChapterTitle small{font-weight:400;margin-inline-start:12px;color:#607469}
+.groupForm input,.groupForm select{font-size:16px;min-height:48px}
+.profileScreen{max-width:750px;margin:35px auto;padding:18px;min-height:80vh}.profileCard{padding:28px;background:white;border:1px solid #dce6e0;border-radius:25px;box-shadow:0 14px 45px #194c3111}.profileBrand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.profileBrand img{width:64px;height:64px;border-radius:17px}.profileBrand strong{font-size:24px;color:#15674b}.profileCard h1{font-size:29px;margin:0 0 6px}.profileCard p{color:#63776a}.profileCard label{display:block;font-weight:700;margin-top:20px;margin-bottom:7px}.profileChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profileChoices button,.profileCard select{border:1px solid #cdded3;background:#fff;color:#243d30;border-radius:13px;padding:15px 10px;font-size:16px;min-height:56px}.profileChoices .active{border:2px solid #258461;background:#e8f6ee;color:#136b4a;font-weight:700}.profileCard select{width:100%}.profileCard .primary{width:100%;margin-top:23px}.profileTerms{grid-template-columns:1fr 1fr}.coverageNote{font-size:13px;background:#fff9e9;border:1px solid #eedbb1;border-radius:12px;padding:10px 14px;color:#72581f;margin:12px 0}.coverageList{padding:0 18px 10px;color:#53665c;font-size:14px}.coverageList li{margin:5px 0}
+@media(max-width:560px){.subjects{grid-template-columns:1fr!important}.subjects button.subjectIdle,.subjects button.subjectActive{min-height:86px;padding:12px!important}.subjectIcon{width:54px!important;height:54px!important;flex-basis:54px}.groupRoleGrid,.groupRoles,.roleGrid{grid-template-columns:1fr}.roleCard{padding:17px}.roleIcon{width:65px;height:65px}.profileCard{padding:20px}.profileChoices button{font-size:13px}.header .searchShortcut{font-size:12px}.profileChange{font-size:12px;padding:7px}.brand h1{font-size:20px}.header .logo{width:45px;height:45px}.profileScreen{margin:15px auto}}
+[hidden]{display:none!important}

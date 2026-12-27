@@ -10,7 +10,7 @@ function text(c,t,x,y,n,b,color,dir="rtl"){c.font=font(n,b);c.fillStyle=color;c.
 function paragraph(c,t,y,width,size,b,color,x=741){const dir=/^[A-Za-z\d]/.test(t)&&!/[\u0600-\u06ff]/.test(t)?"ltr":"rtl";const ls=lines(c,t,width,size,b);for(const l of ls){text(c,l,dir==="rtl"?x:x-width,y,size,b,color,dir);y+=size+7;}return y;}
 function heading(c,t,y,accent){return paragraph(c,t,y,690,19,true,accent);}
 function layout(c,s,l,mode,scale){
- const [accent,pale]=colors[s];const full=mode==="full";const f=l.facts;let y=178;
+ const [accent,pale]=colors[s]||["#176a50","#eaf6ef"];const full=mode==="full";const f=l.facts;let y=178;
  const n=Math.round((full?18:21)*scale),gap=Math.round(12*scale);
  text(c,full?"شرح أهم الأفكار":"أهم النقاط للمراجعة",741,143,24,true,accent);
  for(let i=0;i<f.length;i++){
@@ -36,7 +36,7 @@ function layout(c,s,l,mode,scale){
 async function render(s,l,mode){
  await Promise.all([document.fonts.load("18px StudyArabic"),document.fonts.load("bold 22px StudyArabic")]);
  const canvas=document.createElement("canvas");canvas.width=W*S;canvas.height=H*S;const c=canvas.getContext("2d");c.scale(S,S);
- const [accent,pale]=colors[s];
+ const [accent,pale]=colors[s]||["#176a50","#eaf6ef"];
  let scale=l.facts.length<=4?1.12:1,y;do {
   rect(c,0,0,W,H,"#fff");
   y=layout(c,s,l,mode,scale);if(y>1055)scale-=.06;
@@ -46,7 +46,7 @@ async function render(s,l,mode){
  text(c,(mode==="full"?"ملخص شامل":"ملخص مختصر")+" | "+StudySubjectNames[s],752,16,20,true,"#fff");
  const titleLines=lines(c,l.title,710,27,true);titleLines.slice(0,2).forEach((t,i)=>text(c,t,752,47+i*33,27,true,"#fff"));
  rect(c,42,125,710,1,"#d8e1dc");
- rect(c,42,1071,710,1,"#d8e1dc");text(c,"المذاكر الذكي • محتوى تدريبي مستقل",752,1081,14,false,"#607269");text(c,"الدرس "+l.id,42,1081,14,false,"#607269","ltr");
+ rect(c,42,1071,710,1,"#d8e1dc");text(c,"المذاكر الذكي • محتوى تدريبي مستقل",752,1081,14,false,"#607269");text(c,l.topic?"مراجعة تأسيسية":"الدرس "+l.id,42,1081,14,false,"#607269","ltr");
  const blob=await new Promise(ok=>canvas.toBlob(ok,"image/jpeg",.94));
  if(!blob)throw Error("تعذر تجهيز الملف.");
  return [new Uint8Array(await blob.arrayBuffer())];

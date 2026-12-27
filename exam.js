@@ -78,7 +78,7 @@ async function render(subject,questions,adapter=browserAdapter()){
   const page=pages[p],canvas=adapter.create(),ctx=canvas.getContext("2d");
   ctx.scale(S,S);ctx.fillStyle="white";ctx.fillRect(0,0,W,H);
   if(headers)ctx.drawImage(headers[Number(page.answer)],0,0,W,176);
-  else {ctx.fillStyle="#155b48";ctx.fillRect(0,0,W,135);ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="top";ctx.fillStyle="#fff";ctx.font="bold 31px StudyArabic, Arial";ctx.fillText(page.answer?"نموذج الإجابة والشرح":"اختبار تدريبي",750,20);ctx.font="20px StudyArabic, Arial";ctx.fillText(StudySubjectNames[subject]+" · ثاني ثانوي · الفصل الأول",750,73);ctx.fillStyle="#49665a";ctx.font="16px StudyArabic, Arial";ctx.fillText(page.answer?"راجع الإجابات بعد إكمال الاختبار":"اختر الإجابة أو اكتب حلك في المساحة المخصصة",750,151);}
+  else {ctx.fillStyle="#155b48";ctx.fillRect(0,0,W,135);ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="top";ctx.fillStyle="#fff";ctx.font="bold 31px StudyArabic, Arial";ctx.fillText(page.answer?"نموذج الإجابة والشرح":"اختبار تدريبي",750,20);ctx.font="20px StudyArabic, Arial";ctx.fillText(StudySubjectNames[subject]+(globalThis.StudyProfile?" · "+StudyProfile.label:" · ثاني ثانوي · الفصل الأول"),750,73);ctx.fillStyle="#49665a";ctx.font="16px StudyArabic, Arial";ctx.fillText(page.answer?"راجع الإجابات بعد إكمال الاختبار":"اختر الإجابة أو اكتب حلك في المساحة المخصصة",750,151);}
   ctx.strokeStyle="#d7e3e9";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,1071);ctx.lineTo(750,1071);ctx.stroke();
   ctx.font="14px Arial, sans-serif";ctx.fillStyle="#526b78";ctx.textAlign="left";ctx.fillText((p+1)+" / "+pages.length,44,1097);
 

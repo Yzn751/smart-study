@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const subjects=Object.entries(StudySubjectNames);
 const catalog=globalThis.StudyCatalog;
-const state={subject:"math",ids:new Set(),selection:"lessons",mode:"full",kind:"summary",step:1,examCount:10,examType:"mixed",busy:false,url:null};
+const state={subject:subjects[0][0],ids:new Set(),selection:"lessons",mode:"full",kind:"summary",step:1,examCount:10,examType:"mixed",busy:false,url:null};
 const lessons=()=>catalog[state.subject];
 const selected=()=>{
  if(state.selection==="lessons")return lessons().filter(l=>state.ids.has(l.id));
@@ -13,14 +13,14 @@ const selected=()=>{
 const isInteractive=()=>["interactive","diagnostic","challenge"].includes(state.kind);
 const examAvailable=sel=>StudyExam.available(state.subject,sel,state.kind==="diagnostic"||state.kind==="challenge"?"mixed":state.examType,isInteractive());
 const expanded=new Set();
-const maxPage=()=>state.subject==="english"?101:Math.max(...lessons().map(l=>l.toPage));
+const maxPage=()=>state.subject==="english"?101:Math.max(1,...lessons().map(l=>l.toPage));
 function el(tag,cl,t){const e=document.createElement(tag);if(cl)e.className=cl;if(t!==undefined)e.textContent=t;return e;}
 function normalize(s){return s.trim().replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/[أإآ]/g,"ا").replace(/[\u064B-\u065F]/g,"");}
 function renderSubjects(){
  $("subjects").replaceChildren();
  subjects.forEach(([id,label])=>{
   const b=el("button",id===state.subject?"subjectActive":"subjectIdle");b.type="button";b.setAttribute("aria-pressed",String(id===state.subject));
-  const icon=el("img","subjectIcon");icon.src="./subject-"+id+".png";icon.alt="";icon.width=64;icon.height=64;b.append(icon,el("strong","",label));b.onclick=()=>{if(state.busy)return;if(id===state.subject)return;state.subject=id;state.ids.clear();expanded.clear();if(state.kind==="diagnostic")state.ids=new Set(lessons().map(l=>l.id));$("query").value="";$("from").value="";$("to").value="";hideResult();render();};$("subjects").append(b);
+  const icon=el("img","subjectIcon");icon.src=globalThis.StudyProfile?.icon(id)||"./subject-"+id+".png";icon.alt="";icon.width=64;icon.height=64;const info=el("span","subjectInfo");info.append(el("strong","",label),el("small","",catalog[id].length+" "+(catalog[id][0]?.topic?"موضوع · "+StudyProfile.note(id):"درس")));const mark=el("span","subjectMark");mark.setAttribute("aria-hidden","true");b.append(icon,info,mark);b.onclick=()=>{if(state.busy)return;if(id===state.subject)return;state.subject=id;state.selection="lessons";state.ids.clear();expanded.clear();if(state.kind==="diagnostic")state.ids=new Set(lessons().map(l=>l.id));$("query").value="";$("from").value="";$("to").value="";hideResult();render();};$("subjects").append(b);
  });
 }
 function renderLessons(){
@@ -32,12 +32,13 @@ function renderLessons(){
   shown.forEach(l=>{
    const label=el("label",state.ids.has(l.id)?"lessonChecked":"lesson");const check=el("input");check.type="checkbox";check.checked=state.ids.has(l.id);check.disabled=state.busy;
    check.onchange=()=>{check.checked?state.ids.add(l.id):state.ids.delete(l.id);label.className=check.checked?"lessonChecked":"lesson";update();b.textContent=group.every(x=>state.ids.has(x.id))?"إلغاء الفصل":"تحديد الفصل";};
-   const name=el("span","lessonName");name.append(el("strong","",l.title),el("small","","الدرس "+l.id+" · "+(l.text?"مرجع صفحات ":"الصفحات ")+l.fromPage+"–"+l.toPage));label.append(check,name);block.append(label);
+   const name=el("span","lessonName");name.append(el("strong","",l.title),el("small","",l.topic?"مراجعة تأسيسية":"الدرس "+l.id+" · "+(l.text?"مرجع صفحات ":"الصفحات ")+l.fromPage+"–"+l.toPage));label.append(check,name);block.append(label);
   });target.append(block);
  });
  if(!any)target.append(el("p","empty","لا توجد نتائج مطابقة."));
 }
 function update(){
+ const topicOnly=lessons().every(l=>l.topic);$("by-pages").hidden=topicOnly;if(topicOnly)state.selection="lessons";
  const sel=selected(),pages=sel.reduce((n,l)=>n+l[state.mode],0);
  const cram=state.kind==="cram",diagnostic=state.kind==="diagnostic",challenge=state.kind==="challenge",interactive=isInteractive(),exam=state.kind==="exam"||interactive,available=examAvailable(sel),count=Math.min(diagnostic?Math.max(12,sel.length):state.examCount,available);
  $("cram-options").hidden=!cram;

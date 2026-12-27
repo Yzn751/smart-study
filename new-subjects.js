@@ -1,9 +1,10 @@
 (function(){
 "use strict";
-const names={math:"الرياضيات",physics:"الفيزياء",chemistry:"الكيمياء",biology:"الأحياء",arabic:"الكفايات اللغوية",english:"اللغة الإنجليزية",history:"التاريخ"};
+const defaultNames={math:"الرياضيات",physics:"الفيزياء",chemistry:"الكيمياء",biology:"الأحياء",arabic:"الكفايات اللغوية",english:"اللغة الإنجليزية",history:"التاريخ"};
+const names=globalThis.StudyProfile?.names||defaultNames;
 globalThis.StudySubjectNames=names;
 const unique=xs=>[...new Set(xs)];
-const isEn=s=>s==="english";
+const isEn=s=>s==="english"||s.endsWith("-english");
 function promptFor(f,s){return f.prompt|| (isEn(s)?"Choose the correct word or expression: ":"ما المصطلح أو الاسم الأنسب لهذا الوصف؟ ")+f.detail;}
 function distractors(lesson,f,ls){
  const group=ls.filter(l=>l.chapter===lesson.chapter);
@@ -15,6 +16,7 @@ function base(subject,l,id,type,prompt,options,answer,explanation,hint){
  return {id:subject+"-"+l.id+"-"+id,lesson:l.id,subject,type,prompt,options,answer,explanation,hint};
 }
 for(const [s,ls] of Object.entries(NewStudyContent)){
+ if(!names[s])continue;
  StudyCatalog[s]=ls.map(l=>({...l,short:1,full:1,file:null,text:true}));
  ObjectiveBank[s]={};ExamBank.questions[s]={};CramData[s]={};LawBank[s]=[];StudyData.glossary[s]=[];StudyData.hints[s]=[];
  StudyData.comparisons[s]=[];
@@ -45,6 +47,7 @@ for(const [s,ls] of Object.entries(NewStudyContent)){
   StudyData.comparisons[s].push([l.title,"المفهوم","المعنى أو القاعدة",...fs.slice(0,4).map(f=>[f.term,f.detail])]);
  }
 }
+if(globalThis.StudyProfile){for(const bank of [StudyCatalog,ObjectiveBank,ExamBank.questions,CramData,LawBank,StudyData.glossary,StudyData.hints,StudyData.comparisons])for(const id of Object.keys(bank))if(!names[id])delete bank[id];}
 globalThis.StudyNewPages=function(subject,l,a,b){
  if(subject==="english"){
   // Review units cover the topics from the corresponding preceding three units.

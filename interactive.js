@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const subjectNames=StudySubjectNames;
 const all=Object.values(ObjectiveBank).flatMap(s=>Object.values(s).flat());
 const byId=new Map(all.map(q=>[q.id,q]));
-const key="smart-study-errors-v3";let store={},persistent=true,session=null,view="home",lawSub="math",reviewSub="all";
+const key=globalThis.StudyProfile?.storage("smart-study-errors-v3")||"smart-study-errors-v3";let store={},persistent=true,session=null,view="home",lawSub=Object.keys(subjectNames)[0],reviewSub="all";
 try{const parsed=JSON.parse(localStorage.getItem(key)||"{}");if(parsed&&typeof parsed==="object")for(const [id,val] of Object.entries(parsed))if(byId.has(id)&&val&&typeof val==="object")store[id]=val;}catch{persistent=false;}
 function save(){try{localStorage.setItem(key,JSON.stringify(store));}catch{persistent=false;}badge();}
 function badge(){$("review-badge").textContent=Object.keys(store).length;}
@@ -15,7 +15,7 @@ function lessonName(q){return StudyCatalog[q.subject].find(l=>l.id===q.lesson)?.
 const flowViews=["summary","exam","interactive","cram","diagnostic","challenge"];
 const panels=["home","exams","tools","progress","plan","search","glossary","compare","laws","review","quiz","periodic","group"];
 const labels={home:"الرئيسية",exams:"الاختبارات",tools:"أدوات المذاكرة",progress:"مستواي",plan:"خطة المذاكرة",search:"البحث الشامل",glossary:"معجم المصطلحات",compare:"جداول المقارنة",laws:"مكتبة القوانين",review:"مراجعة الأخطاء",quiz:"الاختبار",periodic:"الجدول الدوري",group:"اختبار جماعي",summary:"الملخصات",exam:"اختبار PDF",interactive:"اختبار تفاعلي",cram:"زنقة",diagnostic:"تحديد المستوى",challenge:"محاكاة الاختبار النهائي"};
-const quizKey="smart-study-quiz-v6";let timer=null;
+const quizKey=globalThis.StudyProfile?.storage("smart-study-quiz-v6")||"smart-study-quiz-v6";let timer=null;
 function storeQuiz(){try{if(session&&!session.done)localStorage.setItem(quizKey,JSON.stringify({ids:session.questions.map(x=>x.id),options:session.questions.map(x=>x.options),index:session.index,answers:[...session.answers],hints:[...session.hints],review:session.review,mode:session.mode,deadline:session.deadline}));else localStorage.removeItem(quizKey);}catch{}}
 function loadQuiz(){try{const d=JSON.parse(localStorage.getItem(quizKey)||"null");if(!d||!d.ids?.length)return null;const questions=d.ids.map((id,i)=>{const q=byId.get(id);const options=d.options?.[i];if(!q||!Array.isArray(options)||options.length!==q.options.length||options.some(x=>!q.options.includes(x)))return null;return {...q,options};});if(questions.some(x=>!x))return null;return {questions,index:Math.max(0,Math.min(questions.length-1,Number(d.index)||0)),answers:new Map(d.answers||[]),hints:new Set(d.hints||[]),review:!!d.review,mode:d.mode||"interactive",deadline:Number(d.deadline)||null,done:false};}catch{return null;}}
 session=loadQuiz();

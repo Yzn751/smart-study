@@ -4,32 +4,35 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="theme-color" content="#147858"/>
-<meta name="description" content="ملخصات دراسية مرتبة لثاني ثانوي، الفصل الدراسي الأول."/>
+<meta name="description" content="مراجعة وملخصات واختبارات للمرحلة الثانوية."/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<link rel="icon" href="./icon.png"/>
-<link rel="apple-touch-icon" href="./icon.png"/>
-<link rel="manifest" href="./manifest.json"/>
-<link rel="stylesheet" href="./style.css?v=7g"/>
+<link rel="icon" href="./icon-v71.png"/>
+<link rel="apple-touch-icon" href="./icon-v71.png"/>
+<link rel="manifest" href="./manifest-v71.json"/>
+<link rel="stylesheet" href="./style.css?v=8"/>
 <title>المذاكر الذكي</title>
 <script defer src="./catalog.js?v=3"></script>
 <script defer src="./pdf.js?v=3"></script>
 <script defer src="./exam-bank.js?v=3"></script>
 <script defer src="./objective-bank.js?v=6"></script>
-<script defer src="./exam.js?v=7"></script>
+<script defer src="./exam.js?v=8"></script>
 <script defer src="./law-layout.js?v=31"></script>
 <script defer src="./elements.js?v=4"></script>
 <script defer src="./extras.js?v=6"></script>
 <script defer src="./study-data.js?v=6"></script>
 <script defer src="./cram-data.js?v=6"></script>
 <script defer src="./new-content.js?v=7"></script>
-<script defer src="./new-subjects.js?v=7"></script>
-<script defer src="./text-summary.js?v=7"></script>
-<script defer src="./dashboard.js?v=7"></script>
-<script defer src="./interactive.js?v=7g"></script>
+<script defer src="./curriculum.js?v=8"></script>
+<script defer src="./review-packs.js?v=8"></script>
+<script defer src="./profile.js?v=8"></script>
+<script defer src="./new-subjects.js?v=8"></script>
+<script defer src="./text-summary.js?v=8"></script>
+<script defer src="./dashboard.js?v=8"></script>
+<script defer src="./interactive.js?v=8"></script>
 <script defer src="./cram.js?v=7"></script>
 <script defer src="./group-config.js?v=7g"></script>
-<script defer src="./group.js?v=7g"></script>
-<script defer src="./app.js?v=7g"></script>
+<script defer src="./group.js?v=8"></script>
+<script defer src="./app.js?v=8"></script>
 <style>
 /* Welcome screen: 2s total; no loading or network dependency. */
 .appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss 2s linear forwards}
@@ -43,22 +46,23 @@
 <body>
 <div class="appSplash" id="app-splash" aria-hidden="true">
   <div class="appSplashContent">
-    <div class="appSplashMark">م</div>
+    <img class="appSplashMark" src="./icon-v71.png" alt="">
     <div class="appSplashName">المذاكر الذكي</div>
     
   </div>
 </div>
+<section class="profileScreen" id="profile-screen" hidden></section>
 <main class="shell">
-<header class="header"><button type="button" class="brand" data-view="home" aria-label="الرئيسية"><div class="logo" aria-hidden="true">م</div><div><h1>المذاكر الذكي</h1><p>ثاني ثانوي · الفصل الدراسي الأول</p></div></button><button type="button" class="searchShortcut" data-view="search" aria-label="البحث الشامل">بحث <span aria-hidden="true">⌕</span></button></header>
+<header class="header"><button type="button" class="brand" data-view="home" aria-label="الرئيسية"><img class="logo" src="./icon-v71.png" alt=""><div><h1>المذاكر الذكي</h1><p id="profile-label">المرحلة الثانوية</p></div></button><button type="button" id="profile-change" class="profileChange">تغيير الصف</button><button type="button" class="searchShortcut" data-view="search" aria-label="البحث الشامل">بحث <span aria-hidden="true">⌕</span></button></header>
 <nav class="featureNav mainNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study" data-view="home">الرئيسية</button><button type="button" id="nav-exams" data-view="exams">الاختبارات</button><button type="button" id="nav-progress" data-view="progress">مستواي</button><button type="button" id="nav-tools" data-view="tools">الأدوات</button></nav>
 <div id="page-breadcrumb" class="pageBreadcrumb" hidden><button type="button" id="back-page">→ رجوع</button><span id="page-name"></span></div>
 <section id="home-panel" class="homePage" hidden>
-<div class="hero"><div><p class="heroLabel">ثاني ثانوي · الفصل الأول</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
+<div class="hero"><div><p class="heroLabel" id="hero-profile">المرحلة الثانوية</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
 <div id="resume-card"></div>
 <div class="pageSectionHeading"><h2>وش تبي تذاكر؟</h2></div>
 <div class="tileGrid">
 <button type="button" class="tile" data-view="summary"><img class="featureIcon" alt="" width="48" height="48" src="./feature-summary.png"><strong>الملخصات</strong><small>شامل أو مختصر لكل درس</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="exams"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>الاختبارات</strong><small>تفاعلية، PDF ومحاكاة النهائي</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="exams"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>الاختبارات</strong><small>تدريب شخصي، جماعي واختبارات PDF</small><span class="tileArrow">←</span></button>
 <button type="button" class="tile tileUrgent" data-view="cram"><img class="featureIcon" alt="" width="48" height="48" src="./feature-cram.png"><strong>زنقة</strong><small>أهم النقاط قبل الاختبار</small><span class="tileArrow">←</span></button>
 <button type="button" class="tile" data-view="diagnostic"><img class="featureIcon" alt="" width="48" height="48" src="./feature-diagnostic.png"><strong>تحديد المستوى</strong><small>اكتشف الدروس التي تحتاجها</small><span class="tileArrow">←</span></button>
 <button type="button" class="tile" data-view="plan"><img class="featureIcon" alt="" width="48" height="48" src="./feature-plan.png"><strong>خطة مذاكرة</strong><small>وزّع الدروس قبل موعد اختبارك</small><span class="tileArrow">←</span></button>
@@ -92,7 +96,7 @@
 <form class="workspace" id="study-form" hidden>
 <div class="pageIntro"><h2 id="flow-title">الملخصات</h2><p id="flow-description"></p></div>
 <div class="wizardSteps" id="wizard-steps"><span id="wizard-one">١. المادة</span><span id="wizard-two">٢. الدروس</span><span id="wizard-three">٣. الإعدادات</span></div>
-<section class="panel" id="flow-subject"><h2>اختر المادة</h2><div class="subjects" id="subjects"></div></section>
+<section class="panel" id="flow-subject"><h2>اختر المادة الدراسية</h2><p class="coverageNote" id="coverage-note"></p><div class="subjects" id="subjects"></div></section>
 <section class="panel" id="flow-lessons"><div class="sectionHeading"><h2>حدد الدروس أو الصفحات</h2><span class="count" id="lesson-count">0 درس</span></div>
 <div class="segment"><button id="by-lessons" class="on" type="button">حسب الدروس</button><button id="by-pages" type="button">حسب الصفحات</button></div>
 <div id="lesson-picker"><div class="searchRow"><input id="query" type="search" placeholder="ابحث عن اسم الدرس أو رقمه" aria-label="ابحث عن اسم الدرس أو رقمه"/><button type="button" id="select-all" class="textButton">تحديد الكل</button></div><div class="list" id="lesson-list"></div></div>
