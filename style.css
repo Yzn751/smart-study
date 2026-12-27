@@ -176,3 +176,13 @@ body{font-size:16px;line-height:1.8} h1,h2,h3,strong{line-height:1.6} .brand h1{
 .profileScreen{max-width:750px;margin:35px auto;padding:18px;min-height:80vh}.profileCard{padding:28px;background:white;border:1px solid #dce6e0;border-radius:25px;box-shadow:0 14px 45px #194c3111}.profileBrand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.profileBrand img{width:64px;height:64px;border-radius:17px}.profileBrand strong{font-size:24px;color:#15674b}.profileCard h1{font-size:29px;margin:0 0 6px}.profileCard p{color:#63776a}.profileCard label{display:block;font-weight:700;margin-top:20px;margin-bottom:7px}.profileChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profileChoices button,.profileCard select{border:1px solid #cdded3;background:#fff;color:#243d30;border-radius:13px;padding:15px 10px;font-size:16px;min-height:56px}.profileChoices .active{border:2px solid #258461;background:#e8f6ee;color:#136b4a;font-weight:700}.profileCard select{width:100%}.profileCard .primary{width:100%;margin-top:23px}.profileTerms{grid-template-columns:1fr 1fr}.coverageNote{font-size:13px;background:#fff9e9;border:1px solid #eedbb1;border-radius:12px;padding:10px 14px;color:#72581f;margin:12px 0}.coverageList{padding:0 18px 10px;color:#53665c;font-size:14px}.coverageList li{margin:5px 0}
 @media(max-width:560px){.subjects{grid-template-columns:1fr!important}.subjects button.subjectIdle,.subjects button.subjectActive{min-height:86px;padding:12px!important}.subjectIcon{width:54px!important;height:54px!important;flex-basis:54px}.groupRoleGrid,.groupRoles,.roleGrid{grid-template-columns:1fr}.roleCard{padding:17px}.roleIcon{width:65px;height:65px}.profileCard{padding:20px}.profileChoices button{font-size:13px}.header .searchShortcut{font-size:12px}.profileChange{font-size:12px;padding:7px}.brand h1{font-size:20px}.header .logo{width:45px;height:45px}.profileScreen{margin:15px auto}}
 [hidden]{display:none!important}
+
+/* V8.1: onboarding is outside .shell; define its palette independently. */
+.profileScreen{--ink:#1e3430;--muted:#667c73;--line:#dce8e1;--green:#116e53;--pale:#e8f4ed;color:var(--ink)}
+.profileScreen *{box-sizing:border-box}
+.profileScreen button{cursor:pointer}
+.profileCard .profileContinue{display:flex;width:100%;align-items:center;justify-content:center;min-height:54px;margin-top:23px;padding:12px 18px;border:0;border-radius:13px;background:#116e53;color:#fff;font-weight:700;font-size:17px;line-height:1.6}
+.profileCard .profileContinue:hover{background:#0b5b42}
+.profileCard .profileContinue:focus-visible{outline:3px solid #4f9eaa;outline-offset:3px}
+.profileCard .textButton{display:block;margin:12px auto;color:#116e53}
+.profileCard .error{color:#b42318}
