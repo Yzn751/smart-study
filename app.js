@@ -53,7 +53,7 @@ function update(){
  const note=available===0?"حدد درسًا أو أكثر.":("المتاح في التحديد "+available+" سؤالًا. ")+(sel.length>count?"الاختبار عينة من الدروس المحددة، وقد لا يشملها جميعًا. ":"")+(interactive?"التصحيح والنتيجة بعد الحل، وتحفظ الأخطاء على هذا الجهاز.":"الحلول والخطوات في صفحات الإجابات في نهاية الملف.");
  $("exam-note").textContent=note;
  $("lesson-count").textContent=sel.length+" درس";
- $("selection-count").textContent=exam?sel.length+" درس · "+count+" سؤال":cram?sel.length+" درس · مراجعة سريعة":sel.length+" درس · "+pages+" صفحة PDF";
+ $("selection-count").textContent=exam?sel.length+" درس · "+count+" سؤال":cram?sel.length+" درس · مراجعة سريعة":sel.length+" درس · عدد الصفحات حسب المحتوى";
  $("select-all").textContent=state.ids.size===lessons().length?"إلغاء الكل":"تحديد الكل";
  $("generate").disabled=state.busy||sel.length===0||(exam&&count===0);
  $("generate").textContent=state.busy?"جاري تجهيز الملف...":interactive?"ابدأ الاختبار":exam?"إنشاء الاختبار PDF":cram?"إنشاء زنقة PDF":"إنشاء الملخص PDF";
@@ -102,7 +102,7 @@ $("study-form").onsubmit=async e=>{
   let pages,questionCount=0;
   if(cram){
    $("status").textContent="تجهيز أهم النقاط للمراجعة السريعة...";
-   pages=await StudyCram.render(subject,sel);
+   pages=await StudySummaryV10.render(subject,sel,"cram",(done,total)=>{$("bar").style.width=(100*done/total)+"%";$("status").textContent="تم تجهيز "+done+" من "+total+" صفحة";});
    $("bar").style.width="100%";
   }else if(exam){
    $("status").textContent="ترتيب الأسئلة وتجهيز نموذج الإجابة...";
@@ -110,10 +110,7 @@ $("study-form").onsubmit=async e=>{
    pages=await StudyExam.render(subject,qs);
    $("bar").style.width="100%";
   }else{
-  let done=0,idx=0;const groups=new Array(sel.length);
-  async function worker(){while(idx<sel.length){const i=idx++;groups[i]=sel[i].text?await StudyTextSummary.render(subject,sel[i],mode):await loadLesson(sel[i],mode);done++;$("bar").style.width=String(100*done/sel.length)+"%";$("status").textContent="تم تجهيز "+done+" من "+sel.length+" درس";}}
-  await Promise.all(Array.from({length:Math.min(4,sel.length)},worker));
-  pages=groups.flat();}
+  pages=await StudySummaryV10.render(subject,sel,mode,(done,total)=>{$("bar").style.width=(100*done/total)+"%";$("status").textContent="تم تجهيز "+done+" من "+total+" صفحة";});}
   const blob=StudyPDF.makePdf(pages);state.url=URL.createObjectURL(blob);
   $("download").href=$("open").href=state.url;$("download").download="smart-study-"+(exam?"exam-":cram?"cram-":"summary-")+subject+".pdf";
   $("preview").src=state.url;$("result-title").textContent=exam?"اختبارك جاهز":cram?"زنقة جاهزة":"ملخصك جاهز";$("result-info").textContent=(exam?questionCount+" سؤال · ":sel.length+" درس · ")+pages.length+" صفحة PDF";

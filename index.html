@@ -9,7 +9,7 @@
 <link rel="icon" href="./icon-v71.png"/>
 <link rel="apple-touch-icon" href="./icon-v71.png"/>
 <link rel="manifest" href="./manifest-v71.json"/>
-<link rel="stylesheet" href="./style.css?v=9"/>
+<link rel="stylesheet" href="./style.css?v=10"/>
 <title>المذاكر الذكي</title>
 <script defer src="./catalog.js?v=3"></script>
 <script defer src="./pdf.js?v=3"></script>
@@ -28,12 +28,14 @@
 <script defer src="./profile.js?v=9"></script>
 <script defer src="./new-subjects.js?v=8"></script>
 <script defer src="./text-summary.js?v=8"></script>
+<script defer src="./all-subjects-v10.js?v=10"></script>
+<script defer src="./summary-v10.js?v=10"></script>
 <script defer src="./dashboard.js?v=8"></script>
 <script defer src="./interactive.js?v=8"></script>
 <script defer src="./cram.js?v=7"></script>
 <script defer src="./group-config.js?v=7g"></script>
 <script defer src="./group.js?v=8"></script>
-<script defer src="./app.js?v=8"></script>
+<script defer src="./app.js?v=10"></script>
 <style>
 /* Welcome screen: 2s total; no loading or network dependency. */
 .appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss 2s linear forwards}
@@ -104,9 +106,9 @@
 <div id="page-picker" hidden><div class="fields"><label>من صفحة الكتاب<input id="from" type="number" min="1" inputmode="numeric" placeholder="83"/></label><label>إلى صفحة الكتاب<input id="to" type="number" min="1" inputmode="numeric" placeholder="96"/></label></div><p class="note" id="page-note">استخدم رقم الصفحة المطبوع في الكتاب. يختار التطبيق الدروس التي تتقاطع مع تحديدك.</p><div class="selectedNames" id="page-lessons"></div></div>
 </section>
 <section class="panel" id="flow-options"><div id="summary-options"><h2>نوع الملخص</h2><div class="modes">
-<button type="button" class="modeActive" id="full"><strong>ملخص شامل</strong><small>القوانين والمفاهيم والأمثلة والتمارين</small></button>
-<button type="button" class="mode" id="short"><strong>ملخص مختصر</strong><small>أهم المعلومات للمراجعة السريعة</small></button></div></div>
-<div id="cram-options" hidden><h2>زنقة</h2><p class="note cramNote">مراجعة سريعة جدًا: أهم القوانين والتعاريف والأفكار من الدروس المحددة، في ملف PDF ملون ومختصر. لا يغني عن الكتاب.</p></div>
+<button type="button" class="modeActive" id="full"><strong>ملخص شامل</strong><small>شرح موسع، تعريفات وقوانين وعلاقات، وأمثلة وأسئلة مع الإجابة</small></button>
+<button type="button" class="mode" id="short"><strong>ملخص مختصر</strong><small>القواعد والمفاهيم الأساسية وقوانين الدرس ومثال مختار</small></button></div></div>
+<div id="cram-options" hidden><h2>زنقة</h2><p class="note cramNote">مراجعة اللحظات الأخيرة: أهم القوانين والفروق والكلمات المفتاحية فقط، بتصميم عمودين يجمع الدروس المختارة. لا يغني عن المذاكرة.</p></div>
 <div id="exam-options" hidden><h2>نوع الأسئلة</h2><div class="exam-types" id="exam-types"><button type="button" data-type="mixed" class="modeActive">متنوعة</button><button type="button" data-type="mc" class="mode">اختيار من متعدد</button><button type="button" data-type="tf" class="mode">صح أو خطأ</button><button type="button" data-type="open" class="mode" id="open-type">مقالي</button></div>
 <h2 class="spaced">عدد الأسئلة</h2><div class="exam-counts" id="exam-counts"><button type="button" data-count="5" class="mode">5 سؤال</button><button type="button" data-count="10" class="mode">10 سؤال</button><button type="button" data-count="15" class="mode">15 سؤال</button><button type="button" data-count="20" class="mode">20 سؤال</button><button type="button" data-count="30" class="mode">30 سؤال</button><button type="button" data-count="40" class="mode">40 سؤال</button><button type="button" data-count="50" class="mode">50 سؤال</button><button type="button" data-count="60" class="mode">60 سؤال</button><button type="button" data-count="80" class="mode">80 سؤال</button><button type="button" data-count="100" class="mode">100 سؤال</button><button type="button" data-count="150" class="mode">150 سؤال</button><button type="button" data-count="200" class="mode">200 سؤال</button><button type="button" data-count="9999" class="mode">كل المتاح</button></div><p class="note" id="exam-note"></p></div>
 <div id="diagnostic-options" hidden><h2>اختبار تحديد المستوى</h2><p class="note">أسئلة متنوعة من الدروس المحددة. النتيجة تقديرية وتوضح ما تحتاج إلى مراجعته.</p></div><div id="challenge-options" hidden><label for="challenge-time">مدة الاختبار بالدقائق</label><select id="challenge-time"><option value="15">15 دقيقة</option><option value="30" selected>30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">60 دقيقة</option></select><p class="note">محاكاة تدريبية وليست نموذجًا رسميًا.</p></div><p class="error" id="error" role="alert" hidden></p>
