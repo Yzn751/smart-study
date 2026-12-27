@@ -72,13 +72,13 @@ async function render(subject,questions,adapter=browserAdapter()){
  if(group.length)answerPages.push(group);
  const pages=[...qPages.map(q=>({q,answer:false})),...answerPages.map(q=>({q,answer:true}))];
  const headers=await Promise.all(ExamBank.headers[subject].map(adapter.image));
- const footer=await adapter.image(ExamBank.footer);
+
  const out=[];
  for(let p=0;p<pages.length;p++){
   const page=pages[p],canvas=adapter.create(),ctx=canvas.getContext("2d");
   ctx.scale(S,S);ctx.fillStyle="white";ctx.fillRect(0,0,W,H);
   ctx.drawImage(headers[Number(page.answer)],0,0,W,176);
-  ctx.drawImage(footer,0,1068,W,55);
+  ctx.strokeStyle="#d7e3e9";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,1071);ctx.lineTo(750,1071);ctx.stroke();
   ctx.font="14px Arial, sans-serif";ctx.fillStyle="#526b78";ctx.textAlign="left";ctx.fillText((p+1)+" / "+pages.length,44,1097);
 
   const entries=page.q;
