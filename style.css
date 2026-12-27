@@ -186,3 +186,19 @@ body{font-size:16px;line-height:1.8} h1,h2,h3,strong{line-height:1.6} .brand h1{
 .profileCard .profileContinue:focus-visible{outline:3px solid #4f9eaa;outline-offset:3px}
 .profileCard .textButton{display:block;margin:12px auto;color:#116e53}
 .profileCard .error{color:#b42318}
+
+/* V9: use the readable Arabic family on all ordinary interface text. */
+html,body,.shell,.profileScreen,.appSplash{font-family:StudyUI,Tahoma,Arial,sans-serif!important;font-synthesis:none}
+.shell :where(h1,h2,h3,h4,p,span,strong,b,small,summary,label,li,td,th,a,button,input,textarea,select,option),.profileScreen :where(h1,h2,h3,p,span,strong,small,label,button,select,option){font-family:StudyUI,Tahoma,Arial,sans-serif!important;letter-spacing:normal}
+.shell :where(p,small,label,td,th,summary,li),.profileScreen :where(p,label,small){line-height:1.85}
+.shell :where(h1,h2,h3,h4,strong),.profileScreen :where(h1,h2,h3,strong){font-weight:700;line-height:1.6}
+.shell :where(button,select,input,textarea),.profileScreen :where(button,select,input,textarea){line-height:1.65}
+.shell .primary,.shell .secondary,.shell .mode,.shell .modeActive{line-height:1.65}
+.shell .featureNav button{font-size:14px}
+.shell .subjectInfo strong{font-size:16px}.shell .subjectInfo small{font-size:12px}
+.shell .mathRow math,.shell math,.shell math *{font-family:StudyMath,"Cambria Math","STIX Two Math",math,serif!important;letter-spacing:normal}
+.shell .elementCell strong,.shell .elementBig,.shell .elementStub{font-family:Arial,sans-serif!important}
+.shell .groupCode strong{font-family:Arial,sans-serif!important;letter-spacing:.12em}
+.profileChoices.stageChoices{margin-bottom:4px}.profileChoices.gradeChoices{grid-template-columns:repeat(3,minmax(0,1fr));}
+.profileCard .profileContinue{font-size:17px}
+@media(max-width:560px){.profileChoices.gradeChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.profileChoices button{font-size:14px}.shell .featureNav button{font-size:12px}.shell .brand p{font-size:11px}.shell .tile small{font-size:12px}}
