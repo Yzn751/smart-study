@@ -9,22 +9,27 @@
 <link rel="icon" href="./icon.png"/>
 <link rel="apple-touch-icon" href="./icon.png"/>
 <link rel="manifest" href="./manifest.json"/>
-<link rel="stylesheet" href="./style.css?v=6"/>
+<link rel="stylesheet" href="./style.css?v=7g"/>
 <title>المذاكر الذكي</title>
 <script defer src="./catalog.js?v=3"></script>
 <script defer src="./pdf.js?v=3"></script>
 <script defer src="./exam-bank.js?v=3"></script>
 <script defer src="./objective-bank.js?v=6"></script>
-<script defer src="./exam.js?v=6"></script>
+<script defer src="./exam.js?v=7"></script>
 <script defer src="./law-layout.js?v=31"></script>
 <script defer src="./elements.js?v=4"></script>
 <script defer src="./extras.js?v=6"></script>
 <script defer src="./study-data.js?v=6"></script>
-<script defer src="./dashboard.js?v=6"></script>
-<script defer src="./interactive.js?v=6"></script>
 <script defer src="./cram-data.js?v=6"></script>
-<script defer src="./cram.js?v=6"></script>
-<script defer src="./app.js?v=6"></script>
+<script defer src="./new-content.js?v=7"></script>
+<script defer src="./new-subjects.js?v=7"></script>
+<script defer src="./text-summary.js?v=7"></script>
+<script defer src="./dashboard.js?v=7"></script>
+<script defer src="./interactive.js?v=7g"></script>
+<script defer src="./cram.js?v=7"></script>
+<script defer src="./group-config.js?v=7g"></script>
+<script defer src="./group.js?v=7g"></script>
+<script defer src="./app.js?v=7g"></script>
 <style>
 /* Welcome screen: 2s total; no loading or network dependency. */
 .appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss 2s linear forwards}
@@ -48,30 +53,31 @@
 <nav class="featureNav mainNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study" data-view="home">الرئيسية</button><button type="button" id="nav-exams" data-view="exams">الاختبارات</button><button type="button" id="nav-progress" data-view="progress">مستواي</button><button type="button" id="nav-tools" data-view="tools">الأدوات</button></nav>
 <div id="page-breadcrumb" class="pageBreadcrumb" hidden><button type="button" id="back-page">→ رجوع</button><span id="page-name"></span></div>
 <section id="home-panel" class="homePage" hidden>
-<div class="hero"><div><p class="heroLabel">ثاني ثانوي · الفصل الأول</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><span>∑</span><span>✓</span><span>+</span></div></div>
+<div class="hero"><div><p class="heroLabel">ثاني ثانوي · الفصل الأول</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
 <div id="resume-card"></div>
-<div class="pageSectionHeading"><h2>ماذا تبي تذاكر؟</h2></div>
+<div class="pageSectionHeading"><h2>وش تبي تذاكر؟</h2></div>
 <div class="tileGrid">
-<button type="button" class="tile" data-view="summary"><span class="tileIcon green">▤</span><strong>الملخصات</strong><small>شامل أو مختصر لكل درس</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="exams"><span class="tileIcon blue">✓</span><strong>الاختبارات</strong><small>تفاعلية، PDF ومحاكاة النهائي</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile tileUrgent" data-view="cram"><span class="tileIcon amber">⚡</span><strong>زنقة</strong><small>أهم النقاط قبل الاختبار</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="diagnostic"><span class="tileIcon purple">◎</span><strong>تحديد المستوى</strong><small>اكتشف الدروس التي تحتاجها</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="plan"><span class="tileIcon green">▦</span><strong>خطة مذاكرة</strong><small>وزّع الدروس قبل موعد اختبارك</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="tools"><span class="tileIcon blue">≡</span><strong>أدوات المذاكرة</strong><small>قوانين، مصطلحات، مقارنات</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="summary"><img class="featureIcon" alt="" width="48" height="48" src="./feature-summary.png"><strong>الملخصات</strong><small>شامل أو مختصر لكل درس</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="exams"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>الاختبارات</strong><small>تفاعلية، PDF ومحاكاة النهائي</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile tileUrgent" data-view="cram"><img class="featureIcon" alt="" width="48" height="48" src="./feature-cram.png"><strong>زنقة</strong><small>أهم النقاط قبل الاختبار</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="diagnostic"><img class="featureIcon" alt="" width="48" height="48" src="./feature-diagnostic.png"><strong>تحديد المستوى</strong><small>اكتشف الدروس التي تحتاجها</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="plan"><img class="featureIcon" alt="" width="48" height="48" src="./feature-plan.png"><strong>خطة مذاكرة</strong><small>وزّع الدروس قبل موعد اختبارك</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="tools"><img class="featureIcon" alt="" width="48" height="48" src="./feature-tools.png"><strong>أدوات المذاكرة</strong><small>قوانين، مصطلحات، مقارنات</small><span class="tileArrow">←</span></button>
 </div></section>
 <section class="featurePanel" id="exams-panel" hidden><div class="pageIntro"><h2>الاختبارات</h2><p>اختر طريقة التدريب المناسبة لك.</p></div><div class="tileGrid">
-<button class="tile" type="button" data-view="interactive"><span class="tileIcon green">✓</span><strong>اختبار تفاعلي</strong><small>حل الأسئلة وشوف التصحيح والشرح</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="exam"><span class="tileIcon blue">▤</span><strong>اختبار PDF</strong><small>ورقة أسئلة مع نموذج الإجابات في النهاية</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="challenge"><span class="tileIcon purple">◷</span><strong>محاكاة الاختبار النهائي</strong><small>اختبار تفاعلي مؤقت من الدروس التي تختارها</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="review"><span class="tileIcon amber">↻</span><strong>مراجعة الأخطاء <span id="review-badge">0</span></strong><small>أعد التدريب على أخطائك</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="interactive"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>اختبار تفاعلي</strong><small>حل الأسئلة وشوف التصحيح والشرح</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="group"><img class="featureIcon" alt="" width="48" height="48" src="./feature-group.png"><strong>اختبار جماعي</strong><small>أنشئ اختبارًا أو انضم برمز</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="exam"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>اختبار PDF</strong><small>ورقة أسئلة مع نموذج الإجابات في النهاية</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="challenge"><img class="featureIcon" alt="" width="48" height="48" src="./feature-challenge.png"><strong>محاكاة الاختبار النهائي</strong><small>اختبار تفاعلي مؤقت من الدروس التي تختارها</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="review"><img class="featureIcon" alt="" width="48" height="48" src="./feature-review.png"><strong>مراجعة الأخطاء <span id="review-badge">0</span></strong><small>أعد التدريب على أخطائك</small><span class="tileArrow">←</span></button>
 </div></section>
 <section class="featurePanel" id="tools-panel" hidden><div class="pageIntro"><h2>أدوات المذاكرة</h2><p>كل أداة لها صفحة مستقلة.</p></div><div class="tileGrid">
-<button class="tile" id="nav-laws" type="button" data-view="laws"><span class="tileIcon green">∑</span><strong>مكتبة القوانين</strong><small>قوانين وعلاقات بتنسيق واضح</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="glossary"><span class="tileIcon blue">أ</span><strong>معجم المصطلحات</strong><small>تعريفات ومفاهيم مهمة</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="compare"><span class="tileIcon purple">⇄</span><strong>جداول المقارنة</strong><small>راجع أوجه التشابه والاختلاف</small><span class="tileArrow">←</span></button>
-<button class="tile" id="nav-periodic" type="button" data-view="periodic"><span class="tileIcon amber">⚗</span><strong>الجدول الدوري</strong><small>تصفح العناصر وخصائصها</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="search"><span class="tileIcon blue">⌕</span><strong>البحث الشامل</strong><small>الدروس والمصطلحات والقوانين</small><span class="tileArrow">←</span></button>
-<button class="tile" type="button" data-view="plan"><span class="tileIcon green">▦</span><strong>خطة المذاكرة</strong><small>نظّم مراجعتك قبل الاختبار</small><span class="tileArrow">←</span></button>
+<button class="tile" id="nav-laws" type="button" data-view="laws"><img class="featureIcon" alt="" width="48" height="48" src="./feature-law.png"><strong>مكتبة القوانين</strong><small>قوانين وعلاقات بتنسيق واضح</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="glossary"><img class="featureIcon" alt="" width="48" height="48" src="./feature-glossary.png"><strong>معجم المصطلحات</strong><small>تعريفات ومفاهيم مهمة</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="compare"><img class="featureIcon" alt="" width="48" height="48" src="./feature-compare.png"><strong>جداول المقارنة</strong><small>راجع أوجه التشابه والاختلاف</small><span class="tileArrow">←</span></button>
+<button class="tile" id="nav-periodic" type="button" data-view="periodic"><img class="featureIcon" alt="" width="48" height="48" src="./feature-periodic.png"><strong>الجدول الدوري</strong><small>تصفح العناصر وخصائصها</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="search"><img class="featureIcon" alt="" width="48" height="48" src="./feature-search.png"><strong>البحث الشامل</strong><small>الدروس والمصطلحات والقوانين</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="plan"><img class="featureIcon" alt="" width="48" height="48" src="./feature-plan.png"><strong>خطة المذاكرة</strong><small>نظّم مراجعتك قبل الاختبار</small><span class="tileArrow">←</span></button>
 </div></section>
 <section class="panel featurePanel" id="progress-panel" hidden></section>
 <section class="panel featurePanel" id="plan-panel" hidden></section>
@@ -81,6 +87,7 @@
 <section class="panel featurePanel" id="laws-panel" hidden></section>
 <section class="panel featurePanel" id="review-panel" hidden></section>
 <section class="panel featurePanel" id="periodic-panel" hidden></section>
+<section class="panel featurePanel" id="group-panel" hidden></section>
 <section class="panel featurePanel" id="quiz-panel" hidden tabindex="-1"></section>
 <form class="workspace" id="study-form" hidden>
 <div class="pageIntro"><h2 id="flow-title">الملخصات</h2><p id="flow-description"></p></div>

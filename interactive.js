@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const subjectNames={math:"الرياضيات",physics:"الفيزياء",chemistry:"الكيمياء",biology:"الأحياء"};
+const subjectNames=StudySubjectNames;
 const all=Object.values(ObjectiveBank).flatMap(s=>Object.values(s).flat());
 const byId=new Map(all.map(q=>[q.id,q]));
 const key="smart-study-errors-v3";let store={},persistent=true,session=null,view="home",lawSub="math",reviewSub="all";
@@ -13,8 +13,8 @@ function btn(text,cl,fn){const b=node("button",cl,text);b.type="button";b.onclic
 function txt(parent,tag,cl,value){const el=node(tag,cl,value);parent.append(el);return el;}
 function lessonName(q){return StudyCatalog[q.subject].find(l=>l.id===q.lesson)?.title||q.lesson;}
 const flowViews=["summary","exam","interactive","cram","diagnostic","challenge"];
-const panels=["home","exams","tools","progress","plan","search","glossary","compare","laws","review","quiz","periodic"];
-const labels={home:"الرئيسية",exams:"الاختبارات",tools:"أدوات المذاكرة",progress:"مستواي",plan:"خطة المذاكرة",search:"البحث الشامل",glossary:"معجم المصطلحات",compare:"جداول المقارنة",laws:"مكتبة القوانين",review:"مراجعة الأخطاء",quiz:"الاختبار",periodic:"الجدول الدوري",summary:"الملخصات",exam:"اختبار PDF",interactive:"اختبار تفاعلي",cram:"زنقة",diagnostic:"تحديد المستوى",challenge:"محاكاة الاختبار النهائي"};
+const panels=["home","exams","tools","progress","plan","search","glossary","compare","laws","review","quiz","periodic","group"];
+const labels={home:"الرئيسية",exams:"الاختبارات",tools:"أدوات المذاكرة",progress:"مستواي",plan:"خطة المذاكرة",search:"البحث الشامل",glossary:"معجم المصطلحات",compare:"جداول المقارنة",laws:"مكتبة القوانين",review:"مراجعة الأخطاء",quiz:"الاختبار",periodic:"الجدول الدوري",group:"اختبار جماعي",summary:"الملخصات",exam:"اختبار PDF",interactive:"اختبار تفاعلي",cram:"زنقة",diagnostic:"تحديد المستوى",challenge:"محاكاة الاختبار النهائي"};
 const quizKey="smart-study-quiz-v6";let timer=null;
 function storeQuiz(){try{if(session&&!session.done)localStorage.setItem(quizKey,JSON.stringify({ids:session.questions.map(x=>x.id),options:session.questions.map(x=>x.options),index:session.index,answers:[...session.answers],hints:[...session.hints],review:session.review,mode:session.mode,deadline:session.deadline}));else localStorage.removeItem(quizKey);}catch{}}
 function loadQuiz(){try{const d=JSON.parse(localStorage.getItem(quizKey)||"null");if(!d||!d.ids?.length)return null;const questions=d.ids.map((id,i)=>{const q=byId.get(id);const options=d.options?.[i];if(!q||!Array.isArray(options)||options.length!==q.options.length||options.some(x=>!q.options.includes(x)))return null;return {...q,options};});if(questions.some(x=>!x))return null;return {questions,index:Math.max(0,Math.min(questions.length-1,Number(d.index)||0)),answers:new Map(d.answers||[]),hints:new Set(d.hints||[]),review:!!d.review,mode:d.mode||"interactive",deadline:Number(d.deadline)||null,done:false};}catch{return null;}}
@@ -24,17 +24,18 @@ function setView(v,force=false,sync=true){
  if(!labels[v])v="home";
  if(globalThis.StudyFlow?.busy()&&!force)return false;
  if(v==="quiz"&&(!session||session.done))v="exams";
+ if(view==="group"&&v!=="group")globalThis.StudyGroup?.leave();
  view=v;if(timer){clearInterval(timer);timer=null;}
  $("study-form").hidden=!flowViews.includes(v);
  if(!flowViews.includes(v))$("result").hidden=true;
  for(const k of panels)$(k+"-panel").hidden=v!==k;
- const active=["summary","cram","diagnostic","plan","home"].includes(v)?"study":["exams","exam","interactive","challenge","quiz","review"].includes(v)?"exams":v==="progress"?"progress":"tools";
+ const active=["summary","cram","diagnostic","plan","home"].includes(v)?"study":["exams","exam","interactive","challenge","quiz","review","group"].includes(v)?"exams":v==="progress"?"progress":"tools";
  for(const k of ["study","exams","progress","tools"]){const b=$("nav-"+k);b.className=k===active?"navActive":"";b.setAttribute("aria-current",k===active?"page":"false");}
- $("page-breadcrumb").hidden=v==="home";$("page-name").textContent=labels[v];$("back-page").onclick=()=>setView(["exam","interactive","challenge","review","quiz"].includes(v)?"exams":["laws","periodic","glossary","compare","search"].includes(v)?"tools":"home");
+ $("page-breadcrumb").hidden=v==="home";$("page-name").textContent=labels[v];$("back-page").onclick=()=>setView(["exam","interactive","challenge","review","quiz","group"].includes(v)?"exams":["laws","periodic","glossary","compare","search"].includes(v)?"tools":"home");
  if(flowViews.includes(v))globalThis.StudyFlow?.enter(v);
  if(v==="home")StudyDashboard.home();if(v==="laws")renderLaws();if(v==="review")renderReview();if(v==="periodic")StudyExtras.renderPeriodic();
  if(v==="progress")StudyDashboard.renderProgress();if(v==="plan")StudyDashboard.planView();if(v==="search")StudyDashboard.search();if(v==="glossary")StudyDashboard.glossary();if(v==="compare")StudyDashboard.compare();
- if(v==="quiz")renderQuiz();
+ if(v==="quiz")renderQuiz();if(v==="group")globalThis.StudyGroup?.enter();
  if(sync&&location.hash!=="#"+v)history.pushState(null,"","#"+v);window.scrollTo({top:0,behavior:"instant"});return true;
 }
 globalThis.StudyNav={go:setView,current:()=>view};
@@ -73,8 +74,8 @@ function renderLawFormula(card,item,subject){
  card.append(box);
 }
 function renderLaws(){
- const p=$("laws-panel");p.replaceChildren();txt(p,"h2","","مكتبة القوانين والعلاقات");
- txt(p,"p","note","ابحث عن القانون أو رقم الدرس. للأحياء: العلاقات والمفاهيم الأساسية.");
+ const p=$("laws-panel");p.replaceChildren();txt(p,"h2","","مكتبة القواعد والقوانين");
+ txt(p,"p","note","ابحث عن القانون أو القاعدة أو المفهوم أو رقم الدرس.");
  tabs(p,lawSub,id=>{lawSub=id;renderLaws();});
  const inp=node("input","featureSearch");inp.type="search";inp.placeholder="ابحث عن قانون أو درس";inp.setAttribute("aria-label",inp.placeholder);p.append(inp);
  const list=node("div","lawList");p.append(list);

@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const W=794,H=1123,w=354,cols=[412,28],top=142,bottom=1067;
-const names={math:"الرياضيات",physics:"الفيزياء",chemistry:"الكيمياء",biology:"الأحياء"};
+const names=StudySubjectNames;
 const font=(n,b=false)=>`${b?'bold ':''}${n}px StudyArabic, Arial, sans-serif`;
 function rtl(c,s,x,y,size=17,b=false,color="#243b35"){c.font=font(size,b);c.direction="rtl";c.textAlign="right";c.textBaseline="top";c.fillStyle=color;c.fillText(s,x,y);}
 function wrap(c,s,max,size,b=false){c.font=font(size,b);let lines=[],line="";for(const word of s.split(/\s+/)){if(line&&c.measureText(line+" "+word).width>max){lines.push(line);line=word;}else line+=(line?" ":"")+word;}if(line)lines.push(line);return lines;}

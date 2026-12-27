@@ -1,26 +1,26 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const subjects=[["math","الرياضيات","∑"],["physics","الفيزياء","⚛"],["chemistry","الكيمياء","⚗"],["biology","الأحياء","◈"]];
+const subjects=Object.entries(StudySubjectNames);
 const catalog=globalThis.StudyCatalog;
 const state={subject:"math",ids:new Set(),selection:"lessons",mode:"full",kind:"summary",step:1,examCount:10,examType:"mixed",busy:false,url:null};
 const lessons=()=>catalog[state.subject];
 const selected=()=>{
  if(state.selection==="lessons")return lessons().filter(l=>state.ids.has(l.id));
  const a=Number($("from").value),b=Number($("to").value);
- return Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b>=a&&b<=maxPage()?lessons().filter(l=>l.fromPage<=b&&l.toPage>=a):[];
+ return Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b>=a&&b<=maxPage()?lessons().filter(l=>StudyNewPages(state.subject,l,a,b)):[];
 };
 const isInteractive=()=>["interactive","diagnostic","challenge"].includes(state.kind);
 const examAvailable=sel=>StudyExam.available(state.subject,sel,state.kind==="diagnostic"||state.kind==="challenge"?"mixed":state.examType,isInteractive());
 const expanded=new Set();
-const maxPage=()=>Math.max(...lessons().map(l=>l.toPage));
+const maxPage=()=>state.subject==="english"?101:Math.max(...lessons().map(l=>l.toPage));
 function el(tag,cl,t){const e=document.createElement(tag);if(cl)e.className=cl;if(t!==undefined)e.textContent=t;return e;}
 function normalize(s){return s.trim().replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/[أإآ]/g,"ا").replace(/[\u064B-\u065F]/g,"");}
 function renderSubjects(){
  $("subjects").replaceChildren();
- subjects.forEach(([id,label,symbol])=>{
+ subjects.forEach(([id,label])=>{
   const b=el("button",id===state.subject?"subjectActive":"subjectIdle");b.type="button";b.setAttribute("aria-pressed",String(id===state.subject));
-  b.append(el("span","symbol",symbol),el("strong","",label));b.onclick=()=>{if(state.busy)return;if(id===state.subject)return;state.subject=id;state.ids.clear();expanded.clear();if(state.kind==="diagnostic")state.ids=new Set(lessons().map(l=>l.id));$("query").value="";$("from").value="";$("to").value="";hideResult();render();};$("subjects").append(b);
+  const icon=el("img","subjectIcon");icon.src="./subject-"+id+".png";icon.alt="";icon.width=64;icon.height=64;b.append(icon,el("strong","",label));b.onclick=()=>{if(state.busy)return;if(id===state.subject)return;state.subject=id;state.ids.clear();expanded.clear();if(state.kind==="diagnostic")state.ids=new Set(lessons().map(l=>l.id));$("query").value="";$("from").value="";$("to").value="";hideResult();render();};$("subjects").append(b);
  });
 }
 function renderLessons(){
@@ -32,7 +32,7 @@ function renderLessons(){
   shown.forEach(l=>{
    const label=el("label",state.ids.has(l.id)?"lessonChecked":"lesson");const check=el("input");check.type="checkbox";check.checked=state.ids.has(l.id);check.disabled=state.busy;
    check.onchange=()=>{check.checked?state.ids.add(l.id):state.ids.delete(l.id);label.className=check.checked?"lessonChecked":"lesson";update();b.textContent=group.every(x=>state.ids.has(x.id))?"إلغاء الفصل":"تحديد الفصل";};
-   const name=el("span","lessonName");name.append(el("strong","",l.title),el("small","","الدرس "+l.id+" · الصفحات "+l.fromPage+"–"+l.toPage));label.append(check,name);block.append(label);
+   const name=el("span","lessonName");name.append(el("strong","",l.title),el("small","","الدرس "+l.id+" · "+(l.text?"مرجع صفحات ":"الصفحات ")+l.fromPage+"–"+l.toPage));label.append(check,name);block.append(label);
   });target.append(block);
  });
  if(!any)target.append(el("p","empty","لا توجد نتائج مطابقة."));
@@ -58,7 +58,7 @@ function update(){
  $("generate").textContent=state.busy?"جاري تجهيز الملف...":interactive?"ابدأ الاختبار":exam?"إنشاء الاختبار PDF":cram?"إنشاء زنقة PDF":"إنشاء الملخص PDF";
  $("by-lessons").classList.toggle("on",state.selection==="lessons");$("by-pages").classList.toggle("on",state.selection==="pages");
  $("lesson-picker").hidden=state.selection!=="lessons";$("page-picker").hidden=state.selection!=="pages";
- $("from").max=$("to").max=String(maxPage());
+ $("from").max=$("to").max=String(maxPage());$("page-note").textContent=["arabic","english","history"].includes(state.subject)?"الأرقام مرجعية بحسب الفهارس المتاحة؛ في الكفايات والإنجليزي يختار التطبيق موضوعات الدرس أو الوحدة المرتبطة. إذا اختلف ترقيم كتابك اختر حسب الدروس.":"استخدم رقم الصفحة المطبوع في الكتاب. يختار التطبيق الدروس التي تتقاطع مع تحديدك.";
  $("full").className=state.mode==="full"?"modeActive":"mode";$("short").className=state.mode==="short"?"modeActive":"mode";
  $("page-lessons").replaceChildren(...sel.map(l=>el("span","",l.title)));
  $("flow-subject").hidden=state.step!==1;$("flow-lessons").hidden=state.step!==2;$("flow-options").hidden=state.step!==3;
@@ -110,7 +110,7 @@ $("study-form").onsubmit=async e=>{
    $("bar").style.width="100%";
   }else{
   let done=0,idx=0;const groups=new Array(sel.length);
-  async function worker(){while(idx<sel.length){const i=idx++;groups[i]=await loadLesson(sel[i],mode);done++;$("bar").style.width=String(100*done/sel.length)+"%";$("status").textContent="تم تجهيز "+done+" من "+sel.length+" درس";}}
+  async function worker(){while(idx<sel.length){const i=idx++;groups[i]=sel[i].text?await StudyTextSummary.render(subject,sel[i],mode):await loadLesson(sel[i],mode);done++;$("bar").style.width=String(100*done/sel.length)+"%";$("status").textContent="تم تجهيز "+done+" من "+sel.length+" درس";}}
   await Promise.all(Array.from({length:Math.min(4,sel.length)},worker));
   pages=groups.flat();}
   const blob=StudyPDF.makePdf(pages);state.url=URL.createObjectURL(blob);
@@ -123,5 +123,5 @@ $("study-form").onsubmit=async e=>{
 };
 window.addEventListener("pagehide",()=>{if(state.url)URL.revokeObjectURL(state.url);});
 globalThis.StudyFlow={enter:kind,busy:()=>state.busy,setTarget,restore,openLesson};
-render();StudyNav.go(location.hash.slice(1)||"home",true,false);
+render();StudyNav.go(globalThis.StudyGroup?.inviteCode()?"group":location.hash.slice(1)||"home",true,false);
 })();

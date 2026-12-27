@@ -47,7 +47,7 @@ function objectiveAsset(q,answer){
  const draw=(text,size,bold,color)=>{ctx.font=(bold?"bold ":"")+size+"px StudyArabic, Arial, sans-serif";ctx.fillStyle=color;for(const line of textLines(ctx,isolateMath(text),640)){ctx.fillText(line,650,y);y+=size+9;}};
  if(answer){draw("الإجابة: "+q.answer,19,true,"#147858");draw(q.explanation,17,false,"#17384b");}
  else {
-  draw((q.type==="tf"?"صح أم خطأ: ":"اختر الإجابة الصحيحة: ")+q.prompt,19,true,"#17384b");
+  draw((q.type==="open"?"أجب: ":q.type==="tf"?"صح أم خطأ: ":"اختر الإجابة الصحيحة: ")+q.prompt,19,true,"#17384b");
   for(let i=0;i<q.options.length;i++)draw(["أ. ","ب. ","ج. ","د. "][i]+q.options[i],17,false,"#17384b");
  }
  const h=Math.ceil(y+4);if(h>300)throw Error("سؤال طويل جدًا للطباعة.");
@@ -64,20 +64,21 @@ function browserAdapter(){
 }
 async function render(subject,questions,adapter=browserAdapter()){
  if(!questions.length)throw Error("لا توجد أسئلة لهذا التحديد.");
- if(document.fonts&&questions.some(q=>q.type==="mc"||q.type==="tf"))await Promise.all([document.fonts.load("400 17px StudyArabic"),document.fonts.load("700 19px StudyArabic")]);
- const entries=questions.map((x,i)=>x.type==="open"||!x.type?{...x,n:i+1}:{...x,n:i+1,q:objectiveAsset(x,false),a:objectiveAsset(x,true)});
+ if(document.fonts&&questions.some(q=>!q.q||!q.a))await Promise.all([document.fonts.load("400 17px StudyArabic"),document.fonts.load("700 19px StudyArabic")]);
+ const entries=questions.map((x,i)=>x.q&&x.a?{...x,n:i+1}:{...x,n:i+1,q:objectiveAsset(x,false),a:objectiveAsset(x,true)});
  const qPages=paginate(entries,3);
  const answerPages=[];let group=[],height=0;
  for(const entry of entries){const h=entry.a.h+22;if(group.length&&(height+h>850||group.length===9)){answerPages.push(group);group=[];height=0;}group.push(entry);height+=h;}
  if(group.length)answerPages.push(group);
  const pages=[...qPages.map(q=>({q,answer:false})),...answerPages.map(q=>({q,answer:true}))];
- const headers=await Promise.all(ExamBank.headers[subject].map(adapter.image));
+ const headers=ExamBank.headers[subject]?await Promise.all(ExamBank.headers[subject].map(adapter.image)):null;
 
  const out=[];
  for(let p=0;p<pages.length;p++){
   const page=pages[p],canvas=adapter.create(),ctx=canvas.getContext("2d");
   ctx.scale(S,S);ctx.fillStyle="white";ctx.fillRect(0,0,W,H);
-  ctx.drawImage(headers[Number(page.answer)],0,0,W,176);
+  if(headers)ctx.drawImage(headers[Number(page.answer)],0,0,W,176);
+  else {ctx.fillStyle="#155b48";ctx.fillRect(0,0,W,135);ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="top";ctx.fillStyle="#fff";ctx.font="bold 31px StudyArabic, Arial";ctx.fillText(page.answer?"نموذج الإجابة والشرح":"اختبار تدريبي",750,20);ctx.font="20px StudyArabic, Arial";ctx.fillText(StudySubjectNames[subject]+" · ثاني ثانوي · الفصل الأول",750,73);ctx.fillStyle="#49665a";ctx.font="16px StudyArabic, Arial";ctx.fillText(page.answer?"راجع الإجابات بعد إكمال الاختبار":"اختر الإجابة أو اكتب حلك في المساحة المخصصة",750,151);}
   ctx.strokeStyle="#d7e3e9";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,1071);ctx.lineTo(750,1071);ctx.stroke();
   ctx.font="14px Arial, sans-serif";ctx.fillStyle="#526b78";ctx.textAlign="left";ctx.fillText((p+1)+" / "+pages.length,44,1097);
 
