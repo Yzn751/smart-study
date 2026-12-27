@@ -36,7 +36,7 @@ html{margin:0;background:#f3f6f8}body{margin:0}button,input{font:inherit}button{
 .fractionSuffix{font-size:20px;font-weight:600;white-space:nowrap}
 @media(max-width:420px){.formulaBox.mathStack{padding:13px 7px;gap:8px}.mathRow .katex{font-size:22px}}
 
-.featureNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.featureNav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .periodLegend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .periodChip{border:1px solid #b8c8c3;border-radius:20px;padding:7px 10px;font-weight:bold;font-size:12px}
 .periodChip[aria-pressed=true]{outline:2px solid #174b39}
@@ -53,10 +53,9 @@ html{margin:0;background:#f3f6f8}body{margin:0}button,input{font:inherit}button{
 .elementFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 .elementFact{display:flex;flex-direction:column;gap:5px;background:#f2f7f4;padding:12px;border-radius:9px;overflow-wrap:anywhere}
 .elementFact small{font-size:12px;color:var(--muted)}.elementFact strong{font-size:17px}
-.photoInput{max-width:100%;background:#f3f7f5;border:1px solid var(--line);border-radius:9px;padding:13px;font-size:14px}
-.photoPreview{display:block;max-width:100%;max-height:320px;object-fit:contain;margin:12px auto;border-radius:12px}.photoPreview[hidden]{display:none}
-.photoText{width:100%;resize:vertical;border:1px solid #c5d9d1;border-radius:10px;font-family:inherit;font-size:16px;line-height:1.6;padding:13px;box-sizing:border-box}
-.photoMatches{margin-top:18px}
-@media(max-width:680px){.featureNav{grid-template-columns:repeat(2,minmax(0,1fr))}.featureNav button:first-child{grid-column:1/-1}.elementFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.photoPicker{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:14px;font-weight:600}.photoPicker input{width:100%;box-sizing:border-box}
+@media(max-width:680px){.featureNav{grid-template-columns:repeat(2,minmax(0,1fr))}.elementFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel:first-child .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel:first-child .modes #study-interactive{grid-column:auto}
+#study-cram.mode{border-color:#e3c085;background:#fffaf0}
+#study-cram.modeActive{border-color:#b67b24;background:#fff1d3;color:#785011}
+.cramNote{background:#fff7e9;border:1px solid #eddbb4;border-radius:10px;padding:13px;color:#76531f}

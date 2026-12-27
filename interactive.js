@@ -17,9 +17,9 @@ function setView(v,force=false){
  view=v;
  $("study-form").hidden=v!=="study";
  if(v!=="study")$("result").hidden=true;
- for(const k of ["laws","review","quiz","photo","periodic"])$(k+"-panel").hidden=v!==k;
- for(const k of ["study","laws","review","photo","periodic"]){const b=$("nav-"+k);b.className=(k===v||(v==="quiz"&&k==="study"))?"navActive":"";b.setAttribute("aria-current",b.className?"page":"false");}
- if(v==="laws")renderLaws();if(v==="review")renderReview();if(v==="photo")StudyExtras.renderPhoto();if(v==="periodic")StudyExtras.renderPeriodic();
+ for(const k of ["laws","review","quiz","periodic"])$(k+"-panel").hidden=v!==k;
+ for(const k of ["study","laws","review","periodic"]){const b=$("nav-"+k);b.className=(k===v||(v==="quiz"&&k==="study"))?"navActive":"";b.setAttribute("aria-current",b.className?"page":"false");}
+ if(v==="laws")renderLaws();if(v==="review")renderReview();if(v==="periodic")StudyExtras.renderPeriodic();
  if(v==="study"&&session)session=null;
  if(v!=="study")$(v+"-panel").scrollIntoView({behavior:"smooth",block:"start"});
  return true;
@@ -132,6 +132,6 @@ function finish(){
  }
  p.scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("nav-study").onclick=()=>setView("study");$("nav-laws").onclick=()=>setView("laws");$("nav-review").onclick=()=>setView("review");$("nav-photo").onclick=()=>setView("photo");$("nav-periodic").onclick=()=>setView("periodic");badge();
+$("nav-study").onclick=()=>setView("study");$("nav-laws").onclick=()=>setView("laws");$("nav-review").onclick=()=>setView("review");$("nav-periodic").onclick=()=>setView("periodic");badge();
 globalThis.StudyInteractive={start};
 })();
