@@ -39,6 +39,7 @@ function home(){mode="home";const p=base("اختبار جماعي","كيف تب�
  roleCard(grid,"student","أنا طالب","ادخل برمز الاختبار الذي استلمته من المعلم.","الانضمام إلى اختبار",studentView);
 }
 function studentView(){mode="student-entry";const p=base("دخول الطالب","أدخل رمز الاختبار المكوّن من 6 أرقام.");if(!enabled(p))return;
+ add(p,"p","privacyNote","اسمك المختصر ونتيجتك يظهران لمن أنشأ الاختبار، وقد يطلع عليهما مسؤولو الخدمة عند الحاجة. ينتهي الوصول بعد 24 ساعة من إنشاء الاختبار، وتُحذف البيانات عند التنظيف الدوري. لا تكتب اسمك الكامل.");
  const c=add(p,"div","studentEntry");const code=field(c,"رمز الاختبار","text","000000");code.inputMode="numeric";code.autocomplete="off";code.maxLength=8;code.dir="ltr";code.className="entryCode";code.value=inviteCode();const alias=field(c,"اسم مختصر أو رمز الطالب","text","مثال: طالب 12");alias.maxLength=40;alias.autocomplete="off";add(c,"p","note","استخدم اسمًا مختصرًا أو رمزًا يعرفه المعلم. لا تكتب اسمك الكامل أو بيانات شخصية.");const st=status(c);
  const join=button(c,"دخول الاختبار","primary",async()=>{const v=normalizeCode(code.value);if(!/^\d{6}$/.test(v)||!alias.value.trim()){st.textContent="أدخل الرمز من 6 أرقام والاسم المختصر.";return;}const g=generation;join.disabled=true;st.textContent="جاري الدخول…";try{const r=await rpc("join",{p_code:v,p_alias:alias.value.trim()});const data={code:v,token:r.token,answers:Array(r.questions.length).fill(null),order:shuffle(r.questions.map((_,i)=>i)),options:r.questions.map(q=>shuffle(q.options.map((_,i)=>i))),index:0};write(attemptKey,data);if(g===generation&&StudyNav.current()==="group")start(r,data);}catch(e){if(g===generation)st.textContent=message(e);}finally{join.disabled=false;}});
  const a=read(attemptKey,null);if(a?.token)button(c,"استكمال اختباري الأخير","secondary",async()=>{const g=generation;st.textContent="جاري الاستكمال…";try{const r=await rpc("resume",{p_token:a.token});if(g!==generation||StudyNav.current()!=="group")return;if("score" in r)result(r);else start(r,a);}catch(e){if(g===generation)st.textContent=message(e);}});
@@ -55,18 +56,18 @@ function createView(){mode="create";const p=base("إنشاء اختبار جما
  const subjectGrid=add(p,"div","subjects groupSubjects");let subject=Object.keys(StudySubjectNames)[0];const cards=[];
  for(const [id,name] of Object.entries(StudySubjectNames)){
   const card=el("button","subjectIdle");card.type="button";card.setAttribute("aria-pressed","false");
-  const icon=el("img","subjectIcon");icon.src=globalThis.StudyProfile?.icon(id)||"./subject-"+id+".png";icon.alt="";icon.width=64;icon.height=64;
+  const icon=StudyUX.subjectIcon(id,name);
   const info=el("span","subjectInfo");info.append(el("strong","",name),el("small","",StudyCatalog[id].length+" "+(StudyCatalog[id][0]?.topic?"موضوع · مراجعة تأسيسية":"درس")));
   const mark=el("span","subjectMark");mark.setAttribute("aria-hidden","true");card.append(icon,info,mark);cards.push({id,card});subjectGrid.append(card);
   card.onclick=()=>{if(subject===id)return;subject=id;update();};
  }
  add(p,"h3","formSectionTitle","إعدادات الاختبار");const controls=add(p,"div","groupSettings");
  const type=select(controls,"نوع الأسئلة",[["mixed","اختيارات وصح وخطأ"],["mc","اختيار من متعدد"],["tf","صح أو خطأ"]]);
- const count=select(controls,"عدد الأسئلة",[5,10,15,20,30,40,50,60].map(n=>[String(n),n+" سؤال"]));count.value="10";
+ const count=select(controls,"عدد الأسئلة",[5,10,15,20,30,40,50,60].map(n=>[String(n),StudyUX.count(n,"question")]));count.value="10";
  const duration=select(controls,"الوقت لكل طالب",[1,5,10,15,20,30,45,60,90].map(n=>[String(n),n+" دقيقة"]));duration.value="15";
  const header=add(p,"div","groupLessonHead");add(header,"h3","","حدد الدروس");const selectedCount=add(header,"span","count");
  const bar=add(p,"div","groupActions"),list=add(p,"div","groupLessons");let checks=[];
- function updateCount(){const ls=checks.filter(x=>x.box.checked).map(x=>x.l);selectedCount.textContent=ls.length+" درس محدد · "+StudyExam.available(subject,ls,type.value,true)+" سؤال متاح";}
+ function updateCount(){const ls=checks.filter(x=>x.box.checked).map(x=>x.l);const n=StudyExam.available(subject,ls,type.value,true);selectedCount.textContent=StudyUX.count(ls.length,"lesson")+" · المتاح: "+StudyUX.count(n,"question");for(const o of count.options)o.disabled=Number(o.value)>n;if(count.selectedOptions[0]?.disabled){const o=[...count.options].filter(x=>!x.disabled).pop();if(o)count.value=o.value;}}
  function update(){
   for(const x of cards){x.card.className=x.id===subject?"subjectActive":"subjectIdle";x.card.setAttribute("aria-pressed",String(x.id===subject));}
   list.replaceChildren();checks=[];const chapters=new Map();
@@ -93,7 +94,7 @@ function host(item){mode="host";const p=base("لوحة نتائج الاختبا
  function display(d){const wasOpen=dataPanel.querySelector("details")?.open||false;dataPanel.replaceChildren();const done=d.students.filter(s=>s.state==="done");const stats=add(dataPanel,"div","groupStats");for(const [val,label] of [[d.students.length,"انضموا"],[done.length,"سلّموا"],[done.length?Math.round(done.reduce((n,s)=>n+s.score,0)/done.length/d.total*100)+"%":"—","متوسط الدرجات"]]){const box=add(stats,"div");add(box,"strong","",String(val));add(box,"small","",label);}
  add(dataPanel,"p","note",d.closed?"تم إغلاق الاختبار.":"الاختبار مفتوح · يتم تحديث النتائج تلقائيًا كل 5 ثوانٍ.");
  const table=add(dataPanel,"table","groupTable"),head=add(table,"thead"),hr=add(head,"tr");for(const h of ["الطالب","الدرجة","الحالة"])add(hr,"th","",h);const body=add(table,"tbody");for(const s of d.students){const row=add(body,"tr");add(row,"td","",s.alias);add(row,"td","",s.score===null?"—":s.score+" / "+d.total);add(row,"td","",s.state==="done"?"مكتمل":s.state==="ended"?"لم يسلّم":"يختبر الآن");}if(!d.students.length)add(dataPanel,"p","note","ما انضم أحد حتى الآن. شارك الرمز.");
- if(done.length){const det=add(dataPanel,"details","groupSecret");det.open=wasOpen;add(det,"summary","","أكثر الأسئلة التي أخطأ فيها الطلاب");for(const q of [...d.misses].sort((a,b)=>b.wrong-a.wrong).slice(0,10))add(det,"p","",q.number+". "+q.prompt+" — "+q.wrong+" خطأ");}
+ if(done.length){const det=add(dataPanel,"details","groupSecret");det.open=wasOpen;add(det,"summary","","أكثر الأسئلة التي أخطأ فيها الطلاب");for(const q of [...d.misses].sort((a,b)=>b.wrong-a.wrong).slice(0,10))StudyUX.content(add(det,"p",""),q.number+". "+q.prompt+" — "+q.wrong+" خطأ");}
  closeBtn.disabled=d.closed;exportBtn.disabled=!done.length;
  }
  const foot=add(p,"div","groupActions");const exportBtn=button(foot,"تحميل CSV (يفتح في Excel)","secondary",()=>last&&download(last));exportBtn.disabled=true;
@@ -104,7 +105,7 @@ function host(item){mode="host";const p=base("لوحة نتائج الاختبا
 function start(r,data){mode="student";active={r,data,deadline:Date.now()+Math.max(0,new Date(r.deadline)-new Date(r.server_now))};if(r.closed){const p=base("الاختبار مغلق");add(p,"p","note","أغلق المنشئ الاختبار قبل تسليم إجابتك.");back(p);return;}renderStudent();}
 function renderStudent(){const {r,data,deadline}=active;const p=base(r.title,"اختر الإجابة المناسبة لكل سؤال ثم سلّم الاختبار.");const g=generation;
  const bar=add(p,"div","groupQuizTop");const clock=add(bar,"strong","groupClock");add(bar,"span","",data.answers.filter(v=>v!==null).length+" / "+r.questions.length+" مجاب");
- const qi=data.order[data.index],q=r.questions[qi];add(p,"h3","groupQuestion","السؤال "+(data.index+1)+" من "+r.questions.length);const prompt=add(p,"p","questionText",q.prompt);prompt.dir="auto";const opts=add(p,"div","groupOptions");for(const i of data.options[qi]){const b=button(opts,q.options[i],data.answers[qi]===i?"groupChoice selected":"groupChoice",()=>{data.answers[qi]=i;write(attemptKey,data);renderStudent();});b.dir="auto";b.setAttribute("aria-pressed",String(data.answers[qi]===i));}
+ const qi=data.order[data.index],q=r.questions[qi];add(p,"h3","groupQuestion","السؤال "+(data.index+1)+" من "+r.questions.length);const prompt=add(p,"p","questionText");StudyUX.content(prompt,q.prompt);prompt.dir="auto";const opts=add(p,"div","groupOptions");for(const i of data.options[qi]){const b=button(opts,q.options[i],data.answers[qi]===i?"groupChoice selected":"groupChoice",()=>{data.answers[qi]=i;write(attemptKey,data);renderStudent();});b.replaceChildren();StudyUX.content(b,q.options[i]);b.dir="auto";b.setAttribute("aria-pressed",String(data.answers[qi]===i));}
  const row=add(p,"div","groupActions");const prev=button(row,"السابق","secondary",()=>{data.index--;write(attemptKey,data);renderStudent();});prev.disabled=data.index===0;const next=button(row,"التالي","primary",()=>{data.index++;write(attemptKey,data);renderStudent();});next.disabled=data.index===data.order.length-1;const st=status(p);
  const submit=button(p,"تسليم الاختبار","primary",()=>{const missing=data.answers.filter(x=>x===null).length;if(confirm(missing?"باقي "+missing+" سؤال بدون إجابة. هل تريد التسليم؟":"هل تريد تسليم إجاباتك؟"))send();});
  let sending=false;

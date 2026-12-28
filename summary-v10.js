@@ -64,7 +64,7 @@ function shortenText(t,limit=235){if(t.length<=limit)return t;let parts=t.match(
 function shortenConcept(c){return {...c,rows:c.rows.filter(r=>r.text||r.format==="="||r.format==="~"||r.format==="%").map(r=>r.text?{text:shortenText(r.text,270)}:r)}}
 function normalized(t){return String(t).replace(/[\u064b-\u065f\s،.؛:!؟]/g,"").replace(/[أإآ]/g,"ا").toLowerCase()}
 function qCards(s,l,max=5){
- const items=(globalThis.ObjectiveBank?.[s]?.[l.id]||[]).filter(q=>q.prompt&&q.answer!=null&&q.explanation);
+ const items=(globalThis.ObjectiveBank?.[s]?.[l.id]||[]).filter(q=>q.prompt&&q.answer!=null&&q.explanation&&!/\[\[[MD]:/.test(q.prompt+q.answer+q.explanation));
  const seen=new Set(),good=[];
  for(const q of items){let key=normalized(q.explanation).replace(/[\d٠-٩]+/g,"#");if(seen.has(key))continue;seen.add(key);good.push(q)}
  const questions=good.filter(q=>q.type==="mc").slice(0,max);
@@ -169,12 +169,13 @@ function header(c,s,l,mode,index,total,t,topic){
  write(c,note,RIGHT,148,14,false,"#607170","rtl");
  stroke(c,LEFT,1080,RIGHT,1080,border,1);write(c,"المذاكر الذكي",RIGHT,1086,14,true,accent,"rtl");write(c,index+" / "+total,LEFT,1086,14,false,ink,"ltr");
 }
+async function getSections(s,lessons,mode){const custom=legacy.has(s)?await load("summary-"+s+"-v10.json"):null,extras=!custom?await load("summary-extra-v10.json"):null;return lessons.map(l=>{if(custom&&!custom[l.id])throw Error("محتوى الدرس غير متاح: "+l.title);return {l,sections:baseSections(s,l,custom?.[l.id],extras,mode)}})}
 async function render(s,lessons,mode="full",progress=()=>{},adapter){
  if(!lessons.length)throw Error("حدد درسًا أولًا.");if(!["full","short","cram"].includes(mode))throw Error("نوع الملخص غير صالح.");
  if(!adapter)await fonts();adapter=adapter||adapterDefault();
- const t=theme(s),custom=legacy.has(s)?await load("summary-"+s+"-v10.json"):null,extras=!custom?await load("summary-extra-v10.json"):null;
+ const t=theme(s);
  let plans=[],probe=adapter.create().getContext("2d");
- const sections=lessons.map(l=>{if(custom&&!custom[l.id])throw Error("محتوى الدرس غير متاح: "+l.title);return {l,sections:baseSections(s,l,custom?.[l.id],extras,mode)}});
+ const sections=await getSections(s,lessons,mode);
  if(mode==="cram"){
   const cw=348,cols=[RIGHT-cw,LEFT];let page={l:null,cards:[]},col=0,y=TOP;
   for(const {sections:ss} of sections){for(const r of splitCards(probe,ss,cw,mode,BOTTOM-TOP)){
@@ -200,5 +201,5 @@ async function render(s,lessons,mode="full",progress=()=>{},adapter){
  }
  return out;
 }
-globalThis.StudySummaryV10={render,theme,baseSections,splitCards};
+globalThis.StudySummaryV10={render,theme,baseSections,splitCards,getSections};
 })();

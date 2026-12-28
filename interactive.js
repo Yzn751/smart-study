@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const subjectNames=StudySubjectNames;
+const subjectNames=StudySubjectNames,countText=StudyUX.count;
 const all=Object.values(ObjectiveBank).flatMap(s=>Object.values(s).flat());
 const byId=new Map(all.map(q=>[q.id,q]));
 const key=globalThis.StudyProfile?.storage("smart-study-errors-v3")||"smart-study-errors-v3";let store={},persistent=true,session=null,view="home",lawSub=Object.keys(subjectNames)[0],reviewSub="all";
@@ -25,12 +25,12 @@ function setView(v,force=false,sync=true){
  if(globalThis.StudyFlow?.busy()&&!force)return false;
  if(v==="quiz"&&(!session||session.done))v="exams";
  if(view==="group"&&v!=="group")globalThis.StudyGroup?.leave();
- view=v;if(timer){clearInterval(timer);timer=null;}
+ if(view!==v)globalThis.StudyFlow?.clearTransient();view=v;if(timer){clearInterval(timer);timer=null;}
  $("study-form").hidden=!flowViews.includes(v);
  if(!flowViews.includes(v))$("result").hidden=true;
  for(const k of panels)$(k+"-panel").hidden=v!==k;
- const active=["summary","cram","diagnostic","plan","home"].includes(v)?"study":["exams","exam","interactive","challenge","quiz","review","group"].includes(v)?"exams":v==="progress"?"progress":"tools";
- for(const k of ["study","exams","progress","tools"]){const b=$("nav-"+k);b.className=k===active?"navActive":"";b.setAttribute("aria-current",k===active?"page":"false");}
+ const active=["summary","cram"].includes(v)?"summary":v==="search"?"search":["exams","exam","interactive","challenge","quiz","review","group"].includes(v)?"exams":["progress","diagnostic"].includes(v)?"progress":["plan","home"].includes(v)?"study":"tools";
+ for(const k of ["study","summary","exams","progress","tools","search"]){const b=$("nav-"+k);b.className=k===active?"navActive":"";b.setAttribute("aria-current",k===active?"page":"false");}
  $("page-breadcrumb").hidden=v==="home";$("page-name").textContent=labels[v];$("back-page").onclick=()=>setView(["exam","interactive","challenge","review","quiz","group"].includes(v)?"exams":["laws","periodic","glossary","compare","search"].includes(v)?"tools":"home");
  if(flowViews.includes(v))globalThis.StudyFlow?.enter(v);
  if(v==="home")StudyDashboard.home();if(v==="laws")renderLaws();if(v==="review")renderReview();if(v==="periodic")StudyExtras.renderPeriodic();
@@ -81,7 +81,8 @@ function renderLaws(){
  const list=node("div","lawList");p.append(list);
  function paint(){
   list.replaceChildren();const query=normalize(inp.value);
-  const items=LawBank[lawSub].filter(l=>normalize([l.title,l.formula,l.description,l.lesson,lessonName({subject:lawSub,lesson:l.lesson})].join(" ")).includes(query));
+  const items=(LawBank[lawSub]||[]).filter(l=>normalize([l.title,l.formula,l.description,l.lesson,lessonName({subject:lawSub,lesson:l.lesson})].join(" ")).includes(query));
+  if(!items.length){list.append(node("p","empty","لا توجد نتائج"),btn("مسح البحث","secondary",()=>{inp.value="";paint();inp.focus()}));return;}
   StudyDashboard.pager(list,items,item=>{
    const card=node("article","lawCard");
    txt(card,"small","muted",item.lesson+" · "+lessonName({subject:lawSub,lesson:item.lesson}));
@@ -92,49 +93,61 @@ function renderLaws(){
  }
  inp.oninput=paint;paint();
 }
+const cardKey=key+"-flash-v11";
+function flashcards(p,qs){let schedule={};try{schedule=JSON.parse(localStorage.getItem(cardKey)||"{}")}catch{}for(const q of qs)if(!schedule[q.id])schedule[q.id]={due:0,level:0};const saveCards=()=>{try{localStorage.setItem(cardKey,JSON.stringify(schedule))}catch{}};saveCards();
+ const due=Object.entries(schedule).filter(([id,v])=>byId.has(id)&&v.due<=Date.now()&&(reviewSub==="all"||byId.get(id).subject===reviewSub));const box=node("section","readerCard");txt(box,"h3","","بطاقات من أخطائك");txt(box,"p","note",due.length?countText(due.length,"question")+" للمراجعة اليوم.":"لا توجد بطاقات مستحقة اليوم.");p.append(box);if(!due.length)return;
+ const [id,v]=due[0],q=byId.get(id);StudyUX.content(txt(box,"p","questionText"),q.prompt);const answer=node("div","feedback");answer.hidden=true;StudyUX.content(txt(answer,"p","correctText"),q.answer);StudyUX.content(txt(answer,"p",""),q.explanation);box.append(answer);const show=btn("اكشف الإجابة","secondary",()=>{answer.hidden=false;show.hidden=true;actions.hidden=false});box.append(show);const actions=node("div","dialogActions");actions.hidden=true;for(const [label,known] of [["أحتاج مراجعة",false],["عرفت الإجابة",true]])actions.append(btn(label,"mode",()=>{v.level=known?Math.min(3,v.level+1):0;v.due=Date.now()+[1,1,3,7][v.level]*86400000;saveCards();renderReview()}));box.append(actions);}
 function renderReview(){
  const p=$("review-panel");p.replaceChildren();txt(p,"h2","","مراجعة الأخطاء");
  txt(p,"p","note","تحفظ الأسئلة التي أخطأت فيها على هذا المتصفح فقط. عند الإجابة عنها بشكل صحيح في اختبار جديد، تزال من قائمة المراجعة.");
  if(!persistent)txt(p,"p","warningBox","التخزين المحلي غير متاح؛ قد تفقد الأخطاء عند إغلاق الصفحة.");
  tabs(p,reviewSub,id=>{reviewSub=id;renderReview();},true);
  const qs=Object.keys(store).map(id=>byId.get(id)).filter(q=>q&&(reviewSub==="all"||q.subject===reviewSub));
- txt(p,"p","reviewCount",qs.length+" سؤال يحتاج مراجعة");
+ flashcards(p,qs);txt(p,"p","reviewCount",countText(qs.length,"question")+" تحتاج مراجعة");
  if(!qs.length){txt(p,"p","empty","ما عندك أخطاء محفوظة في هذا التحديد. جرّب اختبارًا تفاعليًا.");return;}
  const actions=node("div","quizActions");
  actions.append(btn("اختبرني في الأخطاء","primary",()=>start(qs,true)),btn("حذف الأخطاء المحددة","secondary",()=>{if(confirm("حذف "+qs.length+" سؤال من سجل الأخطاء؟")){qs.forEach(q=>delete store[q.id]);save();renderReview();}}));p.append(actions);
  StudyDashboard.pager(p,qs,q=>{
   const card=node("article","lawCard");txt(card,"small","muted",subjectNames[q.subject]+" · "+lessonName(q));
-  txt(card,"h3","questionText",q.prompt);
-  const a=txt(card,"p","wrongText","إجابتك السابقة: "+(store[q.id].chosen||"غير مجاب"));a.dir="auto";
-  const detail=node("details","reviewDetail");txt(detail,"summary","","الإجابة الصحيحة وطريقة الحل");txt(detail,"p","correctText",q.answer);txt(detail,"p","lawDesc",q.explanation);card.append(detail);return card;
+  StudyUX.content(txt(card,"h3","questionText"),q.prompt);
+  const a=StudyUX.content(txt(card,"p","wrongText"),"إجابتك السابقة: "+(store[q.id].chosen||"غير مجاب"));a.dir="auto";
+  const detail=node("details","reviewDetail");txt(detail,"summary","","الإجابة الصحيحة وطريقة الحل");StudyUX.content(txt(detail,"p","correctText"),q.answer);StudyUX.content(txt(detail,"p","lawDesc"),q.explanation);card.append(detail);return card;
  });
 }
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function start(qs,review=false,options={}){
  if(!qs.length)return;
- if(session&&!session.done&&!confirm("لديك اختبار غير مكتمل. بدء اختبار جديد يستبدل المحاولة السابقة. هل تريد المتابعة؟"))return;
+ if(session&&!session.done&&!options.replace){StudyUX.modal("اختبار غير مكتمل","يمكنك استكمال المحاولة السابقة أو بدء اختبار جديد.",[],[{label:"استكمال السابق",run:resume},{label:"بدء جديد",primary:true,run:()=>start(qs,review,{...options,replace:true})}]);return;}
  const questions=(review?shuffle(qs):qs).map(q=>({...q,options:q.type==="mc"?shuffle(q.options):q.options}));
  session={questions,index:0,answers:new Map(),hints:new Set(),done:false,review,mode:options.mode||"interactive",deadline:options.minutes?Date.now()+options.minutes*60000:null};storeQuiz();setView("quiz",true);
 }
 function resume(){if(session&&!session.done)setView("quiz",true);}
+function missingDialog(skip=false){
+ const missing=session.questions.map((q,i)=>({q,i})).filter(x=>!session.answers.has(x.q.id));
+ if(!missing.length){finish();return;}
+ const items=missing.map(x=>({label:"سؤال "+(x.i+1),run:()=>{session.index=x.i;storeQuiz();renderQuiz()}}));
+ StudyUX.modal(skip?"سؤال غير مجاب":"أسئلة لم تجب عنها",skip?"يمكنك الرجوع للأسئلة الناقصة أو تخطي هذا السؤال.":"الأسئلة غير المجابة تحسب ضمن الأخطاء عند إنهاء الاختبار.",items,[{label:"متابعة الحل"},{label:skip?"تخطي السؤال":"إنهاء الاختبار",primary:true,run:()=>{if(skip){session.index=Math.min(session.questions.length-1,session.index+1);storeQuiz();renderQuiz()}else finish()}}]);
+}
 function renderQuiz(){
  if(!session)return;const p=$("quiz-panel");p.replaceChildren();
  const {questions,index,answers}=session;
- const q=questions[index],selected=answers.get(q.id),count=questions.length;
- const top=node("div","quizTop");txt(top,"h2","",session.review?"اختبار مراجعة الأخطاء":session.mode==="diagnostic"?"تحديد المستوى":session.mode==="challenge"?"محاكاة النهائي":"اختبار تفاعلي");top.append(btn("إنهاء الاختبار","secondary",()=>{if(answers.size===count||confirm("إنهاء الاختبار؟ الأسئلة غير المجابة ستحسب خطأ."))finish();}));p.append(top);
+ const q=questions[index],selected=answers.get(q.id),count=questions.length,training=session.mode==="interactive"||session.review;
+ const top=node("div","quizTop");txt(top,"h2","",session.review?"اختبار مراجعة الأخطاء":session.mode==="diagnostic"?"تحديد المستوى":session.mode==="challenge"?"محاكاة النهائي":"اختبار تفاعلي");top.append(btn("إنهاء الاختبار","secondary",()=>{if(answers.size===count)finish();else missingDialog(false);}));p.append(top);
  if(timer){clearInterval(timer);timer=null;}
  if(session.deadline){const clock=txt(top,"span","quizClock","");function tick(){const sec=Math.max(0,Math.ceil((session.deadline-Date.now())/1000));clock.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");if(sec===0){clearInterval(timer);timer=null;finish();}}timer=setInterval(tick,1000);tick();if(session.done)return;}
  txt(p,"p","muted","السؤال "+(index+1)+" من "+count+" · أجبت عن "+answers.size);
  const progress=node("div","progress quizProgress");const bar=node("div");bar.style.width=(100*answers.size/count)+"%";progress.append(bar);p.append(progress);
- const meta=node("div","questionMetaRow");const hint=btn(session.hints.has(q.id)?"إخفاء التلميح":"تلميح","hintButton",()=>{if(hintBox.hidden){session.hints.add(q.id);storeQuiz();hintBox.hidden=false;hint.textContent="إخفاء التلميح";}else{hintBox.hidden=true;hint.textContent="تلميح";}});meta.append(hint);txt(meta,"p","questionMeta",subjectNames[q.subject]+" · "+lessonName(q)+" · "+(q.type==="tf"?"صح أو خطأ":"اختيار من متعدد"));p.append(meta);
- txt(p,"h3","questionText",q.prompt);const hintBox=txt(p,"p","hintBox",StudyDashboard.hint(q));hintBox.hidden=!session.hints.has(q.id);
+ const meta=node("div","questionMetaRow");const hint=btn(session.hints.has(q.id)?"إخفاء التلميح":"تلميح","hintButton",()=>{if(hintBox.hidden){session.hints.add(q.id);storeQuiz();hintBox.hidden=false;hint.textContent="إخفاء التلميح";}else{hintBox.hidden=true;hint.textContent="تلميح";}});hint.disabled=training&&selected!=null;hint.hidden=!training;meta.append(hint);txt(meta,"p","questionMeta",subjectNames[q.subject]+" · "+lessonName(q)+" · "+(q.type==="tf"?"صح أو خطأ":"اختيار من متعدد"));p.append(meta);
+ StudyUX.content(txt(p,"h3","questionText"),q.prompt);const hintBox=txt(p,"p","hintBox",StudyDashboard.hint(q));hintBox.hidden=!training||!session.hints.has(q.id);
  const options=node("div","quizOptions");q.options.forEach((o,i)=>{
-  const b=btn("",selected===o?"quizChoice chosen":"quizChoice",()=>{answers.set(q.id,o);storeQuiz();renderQuiz();});b.setAttribute("aria-pressed",String(selected===o));
-  txt(b,"span","choiceLetter",q.type==="tf"?(i===0?"✓":"×"):["أ","ب","ج","د"][i]);const t=txt(b,"span","choiceText",o);t.dir="auto";options.append(b);
+  const b=btn("",selected===o?"quizChoice chosen":"quizChoice",()=>{if(training&&answers.has(q.id))return;answers.set(q.id,o);storeQuiz();renderQuiz();});if(training&&selected!=null){b.disabled=true;if(o===q.answer)b.classList.add("answerRight");else if(o===selected)b.classList.add("answerWrong");}b.setAttribute("aria-pressed",String(selected===o));
+  txt(b,"span","choiceLetter",q.type==="tf"?(i===0?"✓":"×"):["أ","ب","ج","د"][i]);const t=StudyUX.content(txt(b,"span","choiceText"),o);t.dir="auto";options.append(b);
  });p.append(options);
+ if(training&&selected!=null){const ok=selected===q.answer,f=node("section",ok?"feedback correctCard":"feedback wrongCard");f.setAttribute("role","status");txt(f,"h3",ok?"correctText":"wrongText",ok?"إجابة صحيحة":"إجابة خاطئة");StudyUX.content(txt(f,"p",""),"الإجابة الصحيحة: "+q.answer);StudyUX.content(txt(f,"p",""),q.explanation);p.append(f)}
+ const jump=node("div","quizJump");questions.forEach((item,i)=>{const b=btn(String(i+1),i===index?"modeActive":"mode",()=>{session.index=i;storeQuiz();renderQuiz()});b.classList.toggle("answered",answers.has(item.id));b.setAttribute("aria-label","سؤال "+(i+1)+(answers.has(item.id)?" مجاب":" غير مجاب"));jump.append(b)});p.append(jump);
  const controls=node("div","quizActions");
  const back=btn("السابق","secondary",()=>{session.index--;storeQuiz();renderQuiz();});back.disabled=index===0;controls.append(back);
- const next=btn(index===count-1?"عرض النتيجة":"التالي","primary",()=>{if(index===count-1){if(answers.size===count||confirm("بعض الأسئلة غير مجابة، هل تريد إنهاء الاختبار؟"))finish();}else{session.index++;storeQuiz();renderQuiz();}});controls.append(next);p.append(controls);
+ const next=btn(index===count-1?"عرض النتيجة":"التالي","primary",()=>{if(index===count-1){if(answers.size===count)finish();else missingDialog(false);}else if(!answers.has(q.id))missingDialog(true);else{session.index++;storeQuiz();renderQuiz();}});controls.append(next);p.append(controls);
 }
 function finish(){
  if(!session||session.done)return;session.done=true;if(timer){clearInterval(timer);timer=null;}const {questions,answers}=session;StudyDashboard.record(questions,answers,session.hints);storeQuiz();
@@ -154,7 +167,7 @@ function finish(){
  StudyDashboard.pager(p,questions,q=>{
   const chosen=answers.get(q.id),ok=chosen===q.answer;const card=node("article",ok?"lawCard correctCard":"lawCard wrongCard");
   txt(card,"small",ok?"correctText":"wrongText",ok?"✓ صحيحة":"× غير صحيحة");
-  txt(card,"h3","questionText",q.prompt);txt(card,"p","muted","إجابتك: "+(chosen||"غير مجاب"));txt(card,"p","correctText","الصحيح: "+q.answer);txt(card,"p","lawDesc",q.explanation);return card;
+  StudyUX.content(txt(card,"h3","questionText"),q.prompt);StudyUX.content(txt(card,"p","muted"),"إجابتك: "+(chosen||"غير مجاب"));StudyUX.content(txt(card,"p","correctText"),"الصحيح: "+q.answer);StudyUX.content(txt(card,"p","lawDesc"),q.explanation);return card;
  },8);
  p.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -163,5 +176,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if
 window.addEventListener("popstate",()=>setView(location.hash.slice(1)||"home",false,false));
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1)||"home";if(v!==view)setView(v,false,false);});
 badge();
-globalThis.StudyInteractive={start,resume,hasResume:()=>!!session&&!session.done,openLaw};
+globalThis.StudyInteractive={start,resume,hasResume:()=>!!session&&!session.done,openLaw,errors:()=>Object.keys(store).map(id=>byId.get(id)).filter(Boolean)};
 })();

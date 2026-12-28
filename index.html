@@ -9,16 +9,16 @@
 <link rel="icon" href="./icon-v71.png"/>
 <link rel="apple-touch-icon" href="./icon-v71.png"/>
 <link rel="manifest" href="./manifest-v71.json"/>
-<link rel="stylesheet" href="./style.css?v=10"/>
+<link rel="stylesheet" href="./style.css?v=11"/>
 <title>المذاكر الذكي</title>
 <script defer src="./catalog.js?v=3"></script>
 <script defer src="./pdf.js?v=3"></script>
 <script defer src="./exam-bank.js?v=3"></script>
 <script defer src="./objective-bank.js?v=6"></script>
-<script defer src="./exam.js?v=8"></script>
+<script defer src="./exam.js?v=11"></script>
 <script defer src="./law-layout.js?v=31"></script>
 <script defer src="./elements.js?v=4"></script>
-<script defer src="./extras.js?v=6"></script>
+<script defer src="./extras.js?v=11"></script>
 <script defer src="./study-data.js?v=6"></script>
 <script defer src="./cram-data.js?v=6"></script>
 <script defer src="./new-content.js?v=7"></script>
@@ -27,49 +27,52 @@
 <script defer src="./school-review.js?v=9"></script>
 <script defer src="./profile.js?v=9"></script>
 <script defer src="./new-subjects.js?v=8"></script>
+<script defer src="./question-quality-v11.js?v=11"></script>
 <script defer src="./text-summary.js?v=8"></script>
 <script defer src="./all-subjects-v10.js?v=10"></script>
-<script defer src="./summary-v10.js?v=10"></script>
-<script defer src="./dashboard.js?v=8"></script>
-<script defer src="./interactive.js?v=8"></script>
+<script defer src="./summary-v10.js?v=11"></script>
+<script defer src="./ux-v11.js?v=11"></script>
+<script defer src="./dashboard.js?v=11"></script>
+<script defer src="./interactive.js?v=11"></script>
 <script defer src="./cram.js?v=7"></script>
 <script defer src="./group-config.js?v=7g"></script>
-<script defer src="./analytics.js?v=1"></script>
-<script defer src="./group.js?v=8"></script>
-<script defer src="./app.js?v=10"></script>
+<script defer src="./analytics.js?v=11"></script>
+<script defer src="./group.js?v=11"></script>
+<script defer src="./app.js?v=11"></script>
 <style>
-/* Welcome screen: 2s total; no loading or network dependency. */
-.appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss 2s linear forwards}
+/* Welcome screen: first visit only, under one second. */
+.appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss .7s linear forwards}
 .appSplashContent{display:flex;flex-direction:column;align-items:center;gap:22px}
 .appSplashMark{width:104px;height:104px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff54;border-radius:28px;box-shadow:0 14px 40px #052e2b46;font-size:72px;font-weight:700;line-height:1}
 .appSplashName{font-size:clamp(29px,7vw,44px);font-weight:700;line-height:1.3;letter-spacing:0}
 @keyframes splashDismiss{0%,86%{opacity:1;visibility:visible;pointer-events:auto}100%{opacity:0;visibility:hidden;pointer-events:none}}
-@media(prefers-reduced-motion:reduce){.appSplash{animation:splashDismissReduced 2s step-end forwards}@keyframes splashDismissReduced{0%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}}
+@media(prefers-reduced-motion:reduce){.appSplash{animation:splashDismissReduced .7s step-end forwards}@keyframes splashDismissReduced{0%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}}
 </style>
 </head>
 <body>
 <div class="appSplash" id="app-splash" aria-hidden="true">
   <div class="appSplashContent">
     <img class="appSplashMark" src="./icon-v71.png" alt="">
-    <div class="appSplashName">المذاكر الذكي</div>
+    <div class="appSplashName">المذاكر الذكي</div><div class="splashLoading" role="status"><span></span> جاري تجهيز المذاكرة…</div>
     
   </div>
 </div>
+<script>try{if(localStorage.getItem("ss-welcome-v11"))document.getElementById("app-splash").remove();else localStorage.setItem("ss-welcome-v11","1")}catch{};setTimeout(()=>document.getElementById("app-splash")?.remove(),750)</script>
 <section class="profileScreen" id="profile-screen" hidden></section>
 <main class="shell">
 <header class="header"><button type="button" class="brand" data-view="home" aria-label="الرئيسية"><img class="logo" src="./icon-v71.png" alt=""><div><h1>المذاكر الذكي</h1><p id="profile-label">المرحلة الثانوية</p></div></button><button type="button" id="profile-change" class="profileChange">تغيير الصف</button><button type="button" class="searchShortcut" data-view="search" aria-label="البحث الشامل">بحث <span aria-hidden="true">⌕</span></button></header>
-<nav class="featureNav mainNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study" data-view="home">الرئيسية</button><button type="button" id="nav-exams" data-view="exams">الاختبارات</button><button type="button" id="nav-progress" data-view="progress">مستواي</button><button type="button" id="nav-tools" data-view="tools">الأدوات</button></nav>
+<nav class="featureNav mainNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study" data-view="home">الرئيسية</button><button type="button" id="nav-summary" data-view="summary">الملخصات</button><button type="button" id="nav-exams" data-view="exams">الاختبارات</button><button type="button" id="nav-progress" data-view="progress">مستواي</button><button type="button" id="nav-tools" data-view="tools">الأدوات</button><button type="button" id="nav-search" data-view="search">البحث</button></nav>
 <div id="page-breadcrumb" class="pageBreadcrumb" hidden><button type="button" id="back-page">→ رجوع</button><span id="page-name"></span></div>
 <section id="home-panel" class="homePage" hidden>
 <div class="hero"><div><p class="heroLabel" id="hero-profile">المرحلة الثانوية</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
-<div id="resume-card"></div>
+<div id="resume-card"></div><div id="quick-home"></div>
 <div class="pageSectionHeading"><h2>وش تبي تذاكر؟</h2></div>
 <div class="tileGrid">
 <button type="button" class="tile" data-view="summary"><img class="featureIcon" alt="" width="48" height="48" src="./feature-summary.png"><strong>الملخصات</strong><small>شامل أو مختصر لكل درس</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="exams"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>الاختبارات</strong><small>تدريب شخصي، جماعي واختبارات PDF</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile tileUrgent" data-view="cram"><img class="featureIcon" alt="" width="48" height="48" src="./feature-cram.png"><strong>زنقة</strong><small>أهم النقاط قبل الاختبار</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="diagnostic"><img class="featureIcon" alt="" width="48" height="48" src="./feature-diagnostic.png"><strong>تحديد المستوى</strong><small>اكتشف الدروس التي تحتاجها</small><span class="tileArrow">←</span></button>
-<button type="button" class="tile" data-view="plan"><img class="featureIcon" alt="" width="48" height="48" src="./feature-plan.png"><strong>خطة مذاكرة</strong><small>وزّع الدروس قبل موعد اختبارك</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="exams"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>الاختبارات</strong><small>تدرّب على الأسئلة بعد فهم الدرس أو قبل الاختبار.</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile tileUrgent" data-view="cram"><img class="featureIcon" alt="" width="48" height="48" src="./feature-cram.png"><strong>زنقة ليلة الاختبار</strong><small>إذا ضاق وقتك: راجع أهم القوانين والمفاهيم.</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="diagnostic"><img class="featureIcon" alt="" width="48" height="48" src="./feature-diagnostic.png"><strong>تحديد المستوى</strong><small>قبل المذاكرة: اكتشف الدروس التي تحتاج مراجعة.</small><span class="tileArrow">←</span></button>
+<button type="button" class="tile" data-view="plan"><img class="featureIcon" alt="" width="48" height="48" src="./feature-plan.png"><strong>خطة مذاكرة</strong><small>إذا عندك عدة أيام: وزّع الدروس على جدول مناسب.</small><span class="tileArrow">←</span></button>
 <button type="button" class="tile" data-view="tools"><img class="featureIcon" alt="" width="48" height="48" src="./feature-tools.png"><strong>أدوات المذاكرة</strong><small>قوانين، مصطلحات، مقارنات</small><span class="tileArrow">←</span></button>
 </div></section>
 <section class="featurePanel" id="exams-panel" hidden><div class="pageIntro"><h2>الاختبارات</h2><p>اختر طريقة التدريب المناسبة لك.</p></div><div class="tileGrid">
@@ -99,8 +102,8 @@
 <section class="panel featurePanel" id="quiz-panel" hidden tabindex="-1"></section>
 <form class="workspace" id="study-form" hidden>
 <div class="pageIntro"><h2 id="flow-title">الملخصات</h2><p id="flow-description"></p></div>
-<div class="wizardSteps" id="wizard-steps"><span id="wizard-one">١. المادة</span><span id="wizard-two">٢. الدروس</span><span id="wizard-three">٣. الإعدادات</span></div>
-<section class="panel" id="flow-subject"><h2>اختر المادة الدراسية</h2><p class="coverageNote" id="coverage-note"></p><div class="subjects" id="subjects"></div></section>
+<div class="wizardSteps" id="wizard-steps"><span id="wizard-one">1. المادة</span><span id="wizard-two">2. الدروس</span><span id="wizard-three">3. الإعدادات</span></div>
+<section class="panel" id="flow-subject"><h2>اختر المادة الدراسية</h2><p class="coverageNote" id="coverage-note"></p><div id="quick-subjects"></div><div class="subjects" id="subjects"></div></section>
 <section class="panel" id="flow-lessons"><div class="sectionHeading"><h2>حدد الدروس أو الصفحات</h2><span class="count" id="lesson-count">0 درس</span></div>
 <div class="segment"><button id="by-lessons" class="on" type="button">حسب الدروس</button><button id="by-pages" type="button">حسب الصفحات</button></div>
 <div id="lesson-picker"><div class="searchRow"><input id="query" type="search" placeholder="ابحث عن اسم الدرس أو رقمه" aria-label="ابحث عن اسم الدرس أو رقمه"/><button type="button" id="select-all" class="textButton">تحديد الكل</button></div><div class="list" id="lesson-list"></div></div>
@@ -114,8 +117,9 @@
 <h2 class="spaced">عدد الأسئلة</h2><div class="exam-counts" id="exam-counts"><button type="button" data-count="5" class="mode">5 سؤال</button><button type="button" data-count="10" class="mode">10 سؤال</button><button type="button" data-count="15" class="mode">15 سؤال</button><button type="button" data-count="20" class="mode">20 سؤال</button><button type="button" data-count="30" class="mode">30 سؤال</button><button type="button" data-count="40" class="mode">40 سؤال</button><button type="button" data-count="50" class="mode">50 سؤال</button><button type="button" data-count="60" class="mode">60 سؤال</button><button type="button" data-count="80" class="mode">80 سؤال</button><button type="button" data-count="100" class="mode">100 سؤال</button><button type="button" data-count="150" class="mode">150 سؤال</button><button type="button" data-count="200" class="mode">200 سؤال</button><button type="button" data-count="9999" class="mode">كل المتاح</button></div><p class="note" id="exam-note"></p></div>
 <div id="diagnostic-options" hidden><h2>اختبار تحديد المستوى</h2><p class="note">أسئلة متنوعة من الدروس المحددة. النتيجة تقديرية وتوضح ما تحتاج إلى مراجعته.</p></div><div id="challenge-options" hidden><label for="challenge-time">مدة الاختبار بالدقائق</label><select id="challenge-time"><option value="15">15 دقيقة</option><option value="30" selected>30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">60 دقيقة</option></select><p class="note">محاكاة تدريبية وليست نموذجًا رسميًا.</p></div><p class="error" id="error" role="alert" hidden></p>
 <div class="progress" id="progress" hidden aria-label="تقدم تجهيز الملف"><div id="bar"></div></div><p class="status" id="status" aria-live="polite"></p>
-<div class="actionRow"><span id="selection-count">0 درس · 0 صفحة PDF</span><button class="primary" id="generate" type="submit" disabled>إنشاء الملخص PDF</button></div>
+<div class="actionRow"><button type="button" class="primary" id="read-summary" hidden>اقرأ الملخص</button><span id="selection-count">0 درس · 0 صفحة PDF</span><button class="primary" id="generate" type="submit" disabled>إنشاء الملخص PDF</button></div>
 <p class="sourceNote">المحتوى من إعداد مستقل للمراجعة والتدريب؛ يُراجع مع الكتاب المدرسي.</p>
 </section><div class="wizardActions"><button type="button" class="secondary" id="wizard-prev">السابق</button><button type="button" class="primary" id="wizard-next">التالي</button></div></form>
+<section class="panel" id="summary-reader" hidden></section>
 <section class="result" id="result" hidden><div class="resultHeading"><div><h2 id="result-title">ملخصك جاهز</h2><p id="result-info"></p></div><a class="primary" id="download" download>تحميل PDF</a><a class="openLink" id="open" target="_blank" rel="noopener">فتح الملف</a></div><p class="downloadHint">إذا لم تظهر المعاينة على الجوال، استخدم زر فتح الملف أو تحميل PDF.</p><iframe class="preview" id="preview" title="معاينة ملف PDF"></iframe></section>
 <footer class="footer">المذاكر الذكي</footer></main></body></html>

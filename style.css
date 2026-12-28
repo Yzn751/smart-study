@@ -202,3 +202,51 @@ html,body,.shell,.profileScreen,.appSplash{font-family:StudyUI,Tahoma,Arial,sans
 .profileChoices.stageChoices{margin-bottom:4px}.profileChoices.gradeChoices{grid-template-columns:repeat(3,minmax(0,1fr));}
 .profileCard .profileContinue{font-size:17px}
 @media(max-width:560px){.profileChoices.gradeChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.profileChoices button{font-size:14px}.shell .featureNav button{font-size:12px}.shell .brand p{font-size:11px}.shell .tile small{font-size:12px}}
+
+/* V11: responsive reading and interaction */
+.shell{--muted:#425e58}
+.shell .header,.shell .featureNav,.shell .homePage,.shell .workspace,.shell .featurePanel,.shell .result,.shell .pageBreadcrumb,.shell .footer,.shell #summary-reader{max-width:1280px;width:100%;margin-inline:auto}
+.featureNav{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.shell .note,.shell .subjectInfo small,.shell .tileCopy small,.shell .count,.shell .actionRow span,.shell .status,.shell .resultHeading p{font-size:14px;color:#425e58;line-height:1.7}
+.shell button,.shell select,.shell input[type=search]{min-height:44px}
+.shell .tileGrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.shell .subjects{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));align-items:stretch}
+.subjectWrap{position:relative;min-width:0}
+.subjectWrap>button:not(.favoriteButton){width:100%;height:100%;padding-inline-start:12px;padding-inline-end:43px;justify-content:flex-start;text-align:right}
+.subjectWrap .subjectInfo{min-width:0;overflow-wrap:anywhere;text-align:right;flex:1}
+.favoriteButton{position:absolute;inset-inline-end:5px;top:5px;min-height:40px!important;width:38px;border:0;border-radius:10px;background:#ffffffcc;color:#946b17;font-size:23px!important}
+.subjectGlyph{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:14px;background:var(--subject-accent,#17674f);color:white;font-size:13px;font-weight:700;text-align:center;line-height:1.3;padding:3px}
+.quickRow,.quickItems,.quickLinks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#quick-home,#quick-subjects{margin-block:12px}
+#quick-home:empty,#quick-subjects:empty{display:none}
+#summary-reader{background:#fff;border:1px solid #dbe6eb;padding:clamp(14px,3vw,28px);border-radius:18px;margin-block:16px;scroll-margin-top:12px}
+.readerHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--reader-accent,#17674f);margin-bottom:9px}
+.readerLesson{margin-block:22px}
+.readerLesson>h3{padding:12px 16px;background:var(--reader-accent,#17674f);color:white;border-radius:12px}
+.readerCard{padding:16px;border:1px solid #d7e5df;border-inline-start:4px solid var(--reader-accent,#17674f);border-radius:12px;margin-block:12px;background:#fff;overflow-wrap:anywhere}
+.readerCard h4{font-size:17px;color:var(--reader-accent,#17674f);margin:0 0 8px}
+.readerCard p{font-size:16px;line-height:1.9;margin-block:6px}
+.readerImage{display:block;max-width:100%;height:auto;margin:14px auto}
+.readerMath{overflow-x:auto;background:var(--reader-pale,#edf6f2);padding:12px;border-radius:9px;text-align:center;font-size:18px;line-height:2}
+.matrixGrid{display:inline-grid;position:relative;gap:4px 10px;border-inline:2px solid currentColor;border-radius:6px;vertical-align:middle;padding:4px 8px;text-align:center;font-family:StudyMath,Arial,sans-serif;line-height:1.5;max-width:100%}
+.matrixGrid.determinant{border-radius:0}
+.readerFraction{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.4;margin:0 5px;min-width:22px}
+.readerFraction span:first-child{border-bottom:1.7px solid currentColor}
+.studyDialog{width:min(92vw,520px);max-height:85dvh;overflow:auto;border:1px solid #bed5cc;border-radius:18px;padding:24px;direction:rtl;color:#17384b;font:16px StudyArabic,Arial,sans-serif;background:white}
+.studyDialog::backdrop{background:#102f2a99}
+.studyDialog h2{margin:0 0 12px}.studyDialog p{line-height:1.8}
+.dialogItems,.dialogActions,.quizJump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.studyDialog button{min-height:44px;cursor:pointer}
+.answerRight,.quizChoice.answerRight{background:#e2f5e9!important;border:2px solid #16754b!important;color:#12593b!important}
+.answerWrong,.quizChoice.answerWrong{background:#fff0ef!important;border:2px solid #b3413f!important;color:#8b2928!important}
+.feedback,.privacyNote{padding:12px 15px;border:1px solid #bcd9cd;background:#edf7f2;border-radius:12px;line-height:1.8;color:#254d41;margin-block:12px}
+.splashLoading{font-size:15px;display:flex;align-items:center;gap:8px}
+.splashLoading span{width:18px;height:18px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:v11spin .6s linear infinite}
+@keyframes v11spin{to{transform:rotate(360deg)}}
+#ss-analytics-notice{font-size:15px!important;line-height:1.8!important;color:#304e43!important;max-width:1280px!important;padding:14px!important}
+#ss-analytics-notice button{font-size:15px!important;min-height:44px!important}
+.periodScroll,.periodicScroll,.tableScroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.groupTable{max-width:100%;overflow-x:auto}
+@media(max-width:700px){.shell{padding:12px 10px 20px}.shell .featureNav{grid-template-columns:repeat(3,minmax(0,1fr))}.shell .subjects{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.subjectWrap>button:not(.favoriteButton){flex-direction:column;align-items:center;justify-content:center;padding:12px 5px;padding-top:27px;min-height:140px}.subjectWrap .subjectInfo{text-align:center}.subjectWrap .subjectInfo strong{font-size:15px}.subjectWrap .subjectInfo small{font-size:12px}.subjectWrap .subjectMark{display:none}.subjectGlyph{flex:0 0 46px;width:46px;height:46px}.shell .tileGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.readerCard{padding:12px}.readerHeader .primary{width:100%}.shell .quizChoice{padding:11px;min-height:52px;overflow-wrap:anywhere}.shell .fields,.shell .planFields{grid-template-columns:1fr}.shell .searchRow{flex-wrap:wrap}.shell .searchRow input{min-width:140px}.profileCard{max-height:90dvh;overflow:auto}}
+@media(max-width:350px){.shell .tileGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.splashLoading span{animation:none}}

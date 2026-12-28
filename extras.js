@@ -23,7 +23,7 @@ function renderPeriodic(){
  }
  function filter(){const q=normalize(search.value);let n=0,first;
   for(const e of element){const hit=(!cat||e.cat===cat)&&(!q||normalize(e.name).includes(q)||e.symbol.toLowerCase().includes(q)||String(e.z)===q);const b=buttons.get(e.z);b.classList.toggle("elementDim",!hit);if(hit){n++;if(!first)first=e;}}
-  status.textContent=n+" عنصر";if(first&&(q||cat))choose(first.z);
+  status.textContent=n?StudyUX.count(n,"element"):"لا توجد نتائج";reset.hidden=!!n&&!q&&!cat;if(first&&(q||cat))choose(first.z);
  }
  search.oninput=filter;
  for(const [key,label] of Object.entries(cats)){const b=button(label,"periodChip "+key,()=>{cat=cat===key?"":key;filter();for(const ch of legend.children)ch.setAttribute("aria-pressed",String(ch===b&&cat===key));});b.setAttribute("aria-pressed","false");legend.append(b);}
@@ -31,7 +31,7 @@ function renderPeriodic(){
  b.append(make("small","",String(z)),make("strong","",e.symbol),make("span","",e.name));grid.append(b);buttons.set(z,b);}
  groups.forEach((row,r)=>row.forEach((z,c)=>{if(z)add(z,r+1,c+1);else if(c===2&&r>=5){const tag=make("div","elementStub",r===5?"57–71":"89–103");tag.style.gridRow=r+1;tag.style.gridColumn=c+1;grid.append(tag);}}));
  for(let i=0;i<15;i++){add(57+i,9,3+i);add(89+i,10,3+i);}
- const status=make("p","note","118 عنصر");gridWrap.append(grid);p.append(search,detail,legend,status,gridWrap);choose(1);
+ const status=make("p","note","118 عنصرًا");const reset=button("مسح البحث والتصفية","secondary",()=>{search.value="";cat="";for(const ch of legend.children)ch.setAttribute("aria-pressed","false");filter();});reset.hidden=true;gridWrap.append(grid);p.append(search,detail,legend,status,reset,gridWrap);choose(1);
 }
 globalThis.StudyExtras={renderPeriodic};
 })();
