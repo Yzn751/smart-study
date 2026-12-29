@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const subjects=Object.entries(StudySubjectNames),countText=StudyUX.count;
 const catalog=globalThis.StudyCatalog;
-const state={subject:subjects[0][0],ids:new Set(),selection:"lessons",mode:"full",kind:"summary",step:1,examCount:10,examType:"mixed",busy:false,url:null};
+const state={subject:subjects[0][0],ids:new Set(),selection:"lessons",mode:"full",kind:"summary",step:1,examCount:10,examType:"mixed",busy:false,url:null,gen:0};
 const lessons=()=>catalog[state.subject];
 const selected=()=>{
  if(state.selection==="lessons")return lessons().filter(l=>state.ids.has(l.id));
@@ -77,7 +77,7 @@ function update(){
  $("selection-count").textContent=exam?countText(sel.length,"lesson")+" · "+countText(count,"question"):cram?countText(sel.length,"lesson")+" · مراجعة سريعة":countText(sel.length,"lesson")+" · قراءة أو تصدير PDF";
  $("select-all").textContent=state.ids.size===lessons().length?"إلغاء الكل":"تحديد الكل";
  $("generate").disabled=state.busy||sel.length===0||(exam&&count===0);
- $("read-summary").hidden=exam;$("read-summary").disabled=state.busy||!sel.length;$("generate").textContent=state.busy?"جاري تجهيز الملف...":interactive?"ابدأ الاختبار":exam?"إنشاء الاختبار PDF":cram?"تصدير زنقة PDF":"تصدير PDF";
+ $("read-summary").hidden=exam;$("read-summary").disabled=!sel.length;$("generate").textContent=state.busy?"جاري تجهيز الملف...":interactive?"ابدأ الاختبار":exam?"إنشاء الاختبار PDF":cram?"تصدير زنقة PDF":"تصدير PDF";
  $("by-lessons").classList.toggle("on",state.selection==="lessons");$("by-pages").classList.toggle("on",state.selection==="pages");
  $("lesson-picker").hidden=state.selection!=="lessons";$("page-picker").hidden=state.selection!=="pages";
  $("from").max=$("to").max=String(maxPage());$("page-note").textContent=["arabic","english","history"].includes(state.subject)?"الأرقام مرجعية بحسب الفهارس المتاحة؛ في الكفايات والإنجليزي يختار التطبيق موضوعات الدرس أو الوحدة المرتبطة. إذا اختلف ترقيم كتابك اختر حسب الدروس.":"استخدم رقم الصفحة المطبوع في الكتاب. يختار التطبيق الدروس التي تتقاطع مع تحديدك.";
@@ -131,13 +131,13 @@ async function loadLesson(l,mode){
 $("study-form").onsubmit=async e=>{if(!StudyBookSource.allowed()){e.preventDefault();return;}
  e.preventDefault();if(state.busy||state.step!==3)return;const sel=selected();if(!sel.length)return;
  const mode=state.mode,subject=state.subject,exam=state.kind==="exam",cram=state.kind==="cram"||state.mode==="cram";error("");StudyUX.visit(subject,sel[0].id);
- if(isInteractive()){hideResult();const k=state.kind;const qs=StudyExam.select(subject,sel,k==="diagnostic"?Math.max(12,sel.length):state.examCount,k==="diagnostic"||k==="challenge"?"mixed":state.examType,true);if(qs.length)StudyInteractive.start(qs,false,{mode:k,minutes:k==="challenge"?Number($("challenge-time").value)||30:null});return;}hideResult();state.busy=true;renderLessons();update();
+ if(isInteractive()){hideResult();const k=state.kind;const qs=StudyExam.select(subject,sel,k==="diagnostic"?Math.max(12,sel.length):state.examCount,k==="diagnostic"||k==="challenge"?"mixed":state.examType,true);if(qs.length)StudyInteractive.start(qs,false,{mode:k,minutes:k==="challenge"?Number($("challenge-time").value)||30:null});return;}hideResult();state.busy=true;const gen=++state.gen;renderLessons();update();
  $("progress").hidden=false;$("bar").style.width="0%";$("status").textContent="تحميل صفحات الدروس...";
  try{
   let pages,questionCount=0;
   if(cram){
    $("status").textContent="تجهيز أهم النقاط للمراجعة السريعة...";
-   pages=await StudySummaryV10.render(subject,sel,"cram",(done,total)=>{$("bar").style.width=(100*done/total)+"%";$("status").textContent="تم تجهيز "+done+" من "+total+" صفحة";});
+   pages=await StudySummaryV10.render(subject,sel,"cram",(done,total)=>{$("bar").style.width=(100*done/total)+"%";$("status").textContent="تم تجهيز "+done+" من "+total+" صفحة";},undefined,()=>gen!==state.gen);
    $("bar").style.width="100%";
   }else if(exam){
    $("status").textContent="ترتيب الأسئلة وتجهيز نموذج الإجابة...";
@@ -145,14 +145,14 @@ $("study-form").onsubmit=async e=>{if(!StudyBookSource.allowed()){e.preventDefau
    pages=await StudyExam.render(subject,qs);
    $("bar").style.width="100%";
   }else{
-  pages=await StudySummaryV10.render(subject,sel,mode,(done,total)=>{$("bar").style.width=(100*done/total)+"%";$("status").textContent="تم تجهيز "+done+" من "+total+" صفحة";});}
+  pages=await StudySummaryV10.render(subject,sel,mode,(done,total)=>{$("bar").style.width=(100*done/total)+"%";$("status").textContent="تم تجهيز "+done+" من "+total+" صفحة";},undefined,()=>gen!==state.gen);}
   const blob=StudyPDF.makePdf(pages);state.url=URL.createObjectURL(blob);
   $("download").href=$("open").href=state.url;const filename=[StudySubjectNames[subject],sel.length===1?sel[0].title:sel[0].chapter+"-"+sel.length+"-دروس",...(exam?["اختبار"]:cram?["زنقة"]:[])].join("-").replace(/[\\/:*?"<>|]/g,"-").slice(0,155);$("download").download=filename+".pdf";
   $("preview").src=state.url;$("result-title").textContent=exam?"اختبارك جاهز":cram?"زنقة جاهزة":"ملخصك جاهز";$("result-info").textContent=(exam?countText(questionCount,"question")+" · ":countText(sel.length,"lesson")+" · ")+countText(pages.length,"page")+" PDF";
   $("result").hidden=false;$("status").textContent="الملف جاهز للتحميل.";
   $("result").scrollIntoView({behavior:"smooth",block:"start"});
- }catch(err){error(err.message||"تعذر إنشاء الملف.");$("status").textContent="";}
- finally{state.busy=false;$("progress").hidden=true;renderLessons();update();}
+ }catch(err){if(!err.cancelled){error(err.message||"تعذر إنشاء الملف.");$("status").textContent="";}}
+ finally{if(gen===state.gen){state.busy=false;$("progress").hidden=true;renderLessons();update();}}
 };
 window.addEventListener("pagehide",()=>{if(state.url)URL.revokeObjectURL(state.url);});
 function readerDiagram(d){const fig=el("figure","modelDiagram"),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 520 "+d.height);svg.setAttribute("role","img");svg.setAttribute("aria-label",d.alt);const ns=(tag,attrs={},t)=>{const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(t!=null)n.textContent=t;svg.append(n);return n;};ns("title",{},d.alt);
@@ -169,7 +169,8 @@ function readerDiagram(d){const fig=el("figure","modelDiagram"),svg=document.cre
 function readerTable(t){const scroll=el("div","modelTableScroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label",t.title+"، جدول قابل للتمرير أفقيًا");const tb=el("table","modelTable"),head=el("thead"),tr=el("tr");for(const v of t.headers){const th=el("th","");StudyUX.content(th,v);th.scope="col";tr.append(th)}head.append(tr);tb.append(head);const body=el("tbody");for(const r of t.rows){const row=el("tr");for(const [i,v] of r.entries()){const cell=el(i?"td":"th","");StudyUX.content(cell,v);if(!i)cell.scope="row";row.append(cell)}body.append(row)}tb.append(body);scroll.append(tb);return scroll;}
 function readerReview(q){const d=el("details","modelReview"),s=el("summary","","");StudyUX.content(s,q.prompt);const body=el("div","reviewAnswer");const a=el("p","correctText");StudyUX.content(a,"الإجابة: "+q.answer);const b=el("p","");StudyUX.content(b,q.explanation);body.append(a,b);d.append(s,body);return d;}
 async function readSummary(){
- if(!StudyBookSource.allowed()||state.busy||!selected().length||!["summary","cram"].includes(state.kind))return;
+ if(!StudyBookSource.allowed()||!selected().length||!["summary","cram"].includes(state.kind))return;
+ if(state.busy){state.gen++;state.busy=false;$("progress").hidden=true;update();}
  hideResult();const token=++readerToken,subject=state.subject,ls=selected(),mode=state.kind==="cram"?"cram":state.mode;
  StudyUX.visit(subject,ls[0].id);const r=$("summary-reader");r.hidden=false;r.replaceChildren(el("h2","","قارئ الملخص"),el("p","note","جاري تحميل المحتوى…"));
  try{const data=await StudySummaryV10.getSections(subject,ls,mode);if(token!==readerToken)return;

@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const W=794,H=1123,S=2, LEFT=42, RIGHT=752, WIDTH=710, TOP=172, BOTTOM=1062;
+const W=794,H=1123, LEFT=36, RIGHT=758, WIDTH=722, TOP=106, BOTTOM=1074;
 const themes={
  chemistry:["#533b83","#f2edf9","#c9b7e4","#251b40","chemistry"],
  physics:["#155da2","#edf5fc","#a7cee8","#163755","physics"],
@@ -62,9 +62,10 @@ function write(c,s,x,y,n=18,b=false,color="#243d3a",dir=direction(s)){
  c.font=f(n,b);c.fillStyle=color;c.textBaseline="alphabetic";c.direction=dir;c.textAlign=dir==="rtl"?"right":"left";c.fillText(dir==="rtl"?isolate(s):s,x,y+n);
 }
 function measureRich(c,s){let extra=0;const plain=String(s).replace(/\[\[([^\]]+?)::([^\]]+?)\]\]/g,(m,a,b)=>{extra+=14;return a.length>b.length?a:b;});return c.measureText(plain).width+extra;}
+const measureCache=new Map();function measureCached(c,word){const k=c.font+"|"+word;let v=measureCache.get(k);if(v===undefined){v=measureRich(c,word);if(measureCache.size>60000)measureCache.clear();measureCache.set(k,v)}return v}
 function wrap(c,s,w,n,b=false){c.font=f(n,b);let result=[];for(const para of notation(s).split("\n")){let line="";for(let word of para.trim().split(/\s+/)){if(!word)continue;
- if(measureRich(c,word)>w&&!word.includes("[[")){if(line)result.push(line),line="";let part="";for(const ch of word){if(part&&measureRich(c,part+ch)>w)result.push(part),part=ch;else part+=ch}line=part;continue}
- const next=line?line+" "+word:word;if(line&&measureRich(c,next)>w){result.push(line);line=word}else line=next;
+ if(measureCached(c,word)>w&&!word.includes("[[")){if(line)result.push(line),line="";let part="";for(const ch of word){if(part&&measureCached(c,part+ch)>w)result.push(part),part=ch;else part+=ch}line=part;continue}
+ const next=line?line+" "+word:word;if(line&&measureCached(c,next)>w){result.push(line);line=word}else line=next;
  }if(line)result.push(line)}return result}
 function rect(c,x,y,w,h,color,r=0){c.fillStyle=color;c.beginPath();if(r&&c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill()}
 function stroke(c,x1,y1,x2,y2,color,w=2){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
@@ -136,15 +137,15 @@ function baseSections(s,l,custom,extras,mode){
  return [section(l.title,"key",[...(extra||supp?[extra?.key||supp.key]:[]),...cramFacts])];
 }
 const fonts=async()=>{if(document.fonts){await Promise.all([document.fonts.load("18px StudyUI"),document.fonts.load("700 24px StudyUI"),document.fonts.load("18px StudyArabic"),document.fonts.load("18px StudyMath")])}};
-const adapterDefault=()=>({create:()=>document.createElement("canvas"),image:src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error("تعذر عرض الرسم أو القانون."));i.src=src}),jpeg:async canvas=>{const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));if(!blob)throw Error("تعذر تجهيز صفحة PDF.");return new Uint8Array(await blob.arrayBuffer())}});
+const adapterDefault=()=>({create:()=>document.createElement("canvas"),image:src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error("تعذر عرض الرسم أو القانون."));i.src=src}),jpeg:async canvas=>{const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.86));if(!blob)throw Error("تعذر تجهيز صفحة PDF.");return new Uint8Array(await blob.arrayBuffer())}});
 function fracParts(s){const tokens=[];let i=0;for(const m of s.matchAll(fracRE)){if(m.index>i)tokens.push({t:s.slice(i,m.index)});tokens.push({num:m[1],den:m[2]});i=m.index+m[0].length}if(i<s.length)tokens.push({t:s.slice(i)});return tokens}
 function mathLayout(c,str,max,n=20){
  const ts=fracParts(notation(str));const measure=()=>{c.font=n+"px StudyMath, StudyArabic, Arial";return ts.reduce((sum,t)=>sum+(t.num?Math.max(c.measureText(t.num).width,c.measureText(t.den).width)+12:c.measureText(t.t).width),0)};
- let w=measure();while(w>max&&n>11){n--;w=measure()}return {ts,n,w,h:ts.some(t=>t.num)?53:33};
+ let w=measure();while(w>max&&n>11){n--;w=measure()}return {ts,n,w,h:ts.some(t=>t.num)?44:28};
 }
-function drawMath(c,m,x,y,w,color){c.font=m.n+"px StudyMath, StudyArabic, Arial";c.textBaseline="middle";c.direction="ltr";c.textAlign="left";c.fillStyle=color;let a=x+(w-m.w)/2;for(const t of m.ts){if(t.num){const ww=Math.max(c.measureText(t.num).width,c.measureText(t.den).width)+12;c.textAlign="center";c.fillText(t.num,a+ww/2,y+13);c.fillText(t.den,a+ww/2,y+39);stroke(c,a+3,y+26,a+ww-3,y+26,color,1.2);a+=ww;c.textAlign="left"}else{c.fillText(t.t,a,y+m.h/2);a+=c.measureText(t.t).width}}}
-function diagramLayout(d,w){const scale=Math.min(1,w/520);return {d,scale,h:d.height*scale};}
-function tableLayout(c,t,w){const widths=t.headers.map(()=>w/t.headers.length),n=t.headers.length>3?15:17,lh=n+8,pad=8;const rows=[t.headers,...t.rows].map((r,i)=>{const cells=r.map((v,j)=>wrap(c,v,widths[j]-pad*2,n,i===0||j===0));return {cells,h:Math.max(...cells.map(v=>v.length))*lh+2*pad};});return {widths,n,lh,pad,rows,h:rows.reduce((a,r)=>a+r.h,0)};}
+function drawMath(c,m,x,y,w,color){c.font=m.n+"px StudyMath, StudyArabic, Arial";c.textBaseline="middle";c.direction="ltr";c.textAlign="left";c.fillStyle=color;let a=x+(w-m.w)/2;for(const t of m.ts){if(t.num){const ww=Math.max(c.measureText(t.num).width,c.measureText(t.den).width)+12;c.textAlign="center";c.fillText(t.num,a+ww/2,y+10);c.fillText(t.den,a+ww/2,y+33);stroke(c,a+3,y+22,a+ww-3,y+22,color,1.2);a+=ww;c.textAlign="left"}else{c.fillText(t.t,a,y+m.h/2);a+=c.measureText(t.t).width}}}
+function diagramLayout(d,w){const scale=Math.min(1,w/520,235/d.height);return {d,scale,h:d.height*scale};}
+function tableLayout(c,t,w,forceN){const widths=t.headers.map(()=>w/t.headers.length),n=forceN||(t.headers.length>3?13:14),lh=n+6,pad=6;const rows=[t.headers,...t.rows].map((r,i)=>{const cells=r.map((v,j)=>wrap(c,v,widths[j]-pad*2,n,i===0||j===0));return {cells,h:Math.max(...cells.map(v=>v.length))*lh+2*pad};});return {widths,n,lh,pad,rows,h:rows.reduce((a,r)=>a+r.h,0)};}
 function drawTable(c,t,x,y,theme){let yy=y;for(let i=0;i<t.rows.length;i++){const r=t.rows[i];let xx=x+t.widths.reduce((a,b)=>a+b,0);for(let j=0;j<t.widths.length;j++){let w=t.widths[j];xx-=w;rect(c,xx,yy,w,r.h,i===0?theme[0]:j===0?theme[1]:i%2===0?theme[1]:"#fff");c.strokeStyle=theme[2];c.lineWidth=1;c.strokeRect(xx,yy,w,r.h);for(let k=0;k<r.cells[j].length;k++){const txt=r.cells[j][k];const dir=direction(txt);const col=i===0?"#fff":theme[3];
  if(txt.includes("[["))drawRichLine(c,txt,dir==="rtl"?xx+w-t.pad:xx+t.pad,yy+t.pad+k*t.lh,t.n,col,dir);
  else write(c,txt,dir==="rtl"?xx+w-t.pad:xx+t.pad,yy+t.pad+k*t.lh,t.n,i===0||j===0,col,dir);}}yy+=r.h;}}
@@ -170,18 +171,18 @@ function drawRichLine(c,line,edgeX,y,n,color,dir){
   cursor=left;}
 }
 function cardProbe(c,s,w,mode){
- const n=mode==="cram"||s.kind==="source"?17:19, titleN=mode==="cram"||s.kind==="source"?19:23,pad=mode==="cram"||s.kind==="source"?13:18,lh=mode==="cram"||s.kind==="source"?28:32;
+ const n=mode==="cram"||s.kind==="source"?14:15, titleN=mode==="cram"||s.kind==="source"?17:18,pad=mode==="cram"||s.kind==="source"?10:11,lh=mode==="cram"||s.kind==="source"?20:22;
  const title=wrap(c,s.title,w-2*pad,titleN,true);
- let y=pad+title.length*(titleN+10)+7;
+ let y=pad+title.length*(titleN+6)+4;
  const rows=[];
  for(const r of s.rows){
-  if(r.diagram){const layout=diagramLayout(r.diagram,w-2*pad);rows.push({diagram:layout,y});y+=layout.h+9;const ls=wrap(c,r.diagram.caption,w-2*pad-10,n);rows.push({lines:ls,dir:"rtl",y});y+=ls.length*lh+9}
-  else if(r.table){const table=tableLayout(c,r.table,w-2*pad);rows.push({table,y});y+=table.h+9}
-  else if(r.image){let rw=Math.min(r.w,w-2*pad),rh=rw*r.h/r.w;if(rh>550){rw*=550/rh;rh=550}rows.push({image:r.image,w:rw,h:rh,y});y+=rh+13}
-  else if(r.math){const m=mathLayout(c,r.math,w-2*pad-6,mode==="cram"?17:21);rows.push({m,y});y+=m.h+9}
-  else if(r.text){let ls=wrap(c,(r.bullet?"• ":"")+r.text,w-2*pad-10,n);rows.push({lines:ls,dir:direction(r.text),y});y+=ls.length*lh+9}
+  if(r.diagram){const layout=diagramLayout(r.diagram,w-2*pad);rows.push({diagram:layout,y});y+=layout.h+5;const ls=wrap(c,r.diagram.caption,w-2*pad-10,n);rows.push({lines:ls,dir:"rtl",y});y+=ls.length*lh+5}
+  else if(r.table){let table=tableLayout(c,r.table,w-2*pad);for(let fn=table.n-1;table.h>820&&fn>=10;fn--)table=tableLayout(c,r.table,w-2*pad,fn);rows.push({table,y});y+=table.h+5}
+  else if(r.image){let rw=Math.min(r.w,w-2*pad),rh=rw*r.h/r.w;if(rh>420){rw*=420/rh;rh=420}rows.push({image:r.image,w:rw,h:rh,y});y+=rh+7}
+  else if(r.math){const m=mathLayout(c,r.math,w-2*pad-6,mode==="cram"?15:17);rows.push({m,y});y+=m.h+5}
+  else if(r.text){let ls=wrap(c,(r.bullet?"• ":"")+r.text,w-2*pad-10,n);rows.push({lines:ls,dir:direction(r.text),y});y+=ls.length*lh+5}
  }
- return {...s,w,h:y+pad-6,title,titleN,n,lh,pad,rows};
+ return {...s,w,h:y+pad-4,title,titleN,n,lh,pad,rows};
 }
 function splitCards(c,sections,w,mode,maxHeight){
  const result=[];
@@ -192,7 +193,7 @@ function splitCards(c,sections,w,mode,maxHeight){
   for(const r of s.rows){
    if(buf.length&&cardProbe(c,{...s,rows:[...buf,r]},w,mode).h>maxHeight)flush();
    if(cardProbe(c,{...s,rows:[r]},w,mode).h>maxHeight&&r.text){
-     const ls=wrap(c,r.text,w-70,mode==="cram"?17:19),size=mode==="cram"?16:19;
+     const ls=wrap(c,r.text,w-46,mode==="cram"?14:15),size=mode==="cram"?20:24;
      for(let i=0;i<ls.length;i+=size){buf=[{text:ls.slice(i,i+size).join(" ")}];flush()}
    }else buf.push(r)
   }flush();
@@ -204,7 +205,7 @@ async function drawCard(c,r,x,y,t,adapter){
  const bg=r.kind==="tip"?"#fff5df":r.kind==="answer"?"#edf7ef":["key","goal","example","diagram","formula"].includes(r.kind)?pale:"#f8fafb";
  const titleColor=r.kind==="tip"?"#80511f":accent;
  rect(c,x,y,r.w,r.h,bg,13);rect(c,x+r.w-5,y+11,5,r.h-22,r.kind==="tip"?"#d69d42":accent,2);
- for(let i=0;i<r.title.length;i++){const l=r.title[i],dir=direction(l);write(c,l,dir==="rtl"?x+r.w-r.pad:x+r.pad,y+r.pad+i*(r.titleN+10),r.titleN,true,titleColor,dir)}
+ for(let i=0;i<r.title.length;i++){const l=r.title[i],dir=direction(l);write(c,l,dir==="rtl"?x+r.w-r.pad:x+r.pad,y+r.pad+i*(r.titleN+6),r.titleN,true,titleColor,dir)}
  for(const row of r.rows){
   if(row.diagram){drawDiagram(c,row.diagram,x+r.pad,y+row.y,t,r.w-2*r.pad)}
   else if(row.table){drawTable(c,row.table,x+r.pad,y+row.y,t)}
@@ -217,19 +218,18 @@ async function drawCard(c,r,x,y,t,adapter){
 }
 function header(c,s,l,mode,index,total,t,topic){
  const [accent,pale,border,ink,icon]=t,name=StudySubjectNames[s]||s;
- rect(c,0,0,W,H,"#fff");rect(c,0,0,10,H,pale);rect(c,W-10,0,10,H,pale);rect(c,0,0,W,138,accent);rect(c,0,138,W,7,border);
- c.save();c.globalAlpha=.12;for(let x=28;x<160;x+=36)drawMotif(c,icon,x,112,"#fff");c.restore();
- c.globalAlpha=.36;drawMotif(c,icon,92,72,"#fff");c.globalAlpha=1;
+ rect(c,0,0,W,H,"#fff");rect(c,0,0,W,78,accent);rect(c,0,78,W,5,border);
+ c.globalAlpha=.30;drawMotif(c,icon,66,40,"#fff");c.globalAlpha=1;
  const label=mode==="full"?"الملخص الشامل":mode==="short"?"الملخص المختصر":"زنقة | مراجعة قبل الاختبار";
- write(c,label+"  •  "+name,RIGHT,13,19,true,"#fff","rtl");
+ write(c,label+"  •  "+name,RIGHT,6,16,true,"#fff","rtl");
  let title=l?l.title:"أهم النقاط والقوانين";
- let ts=29,tl=wrap(c,title,595,ts,true);if(tl.length>2){ts=25;tl=wrap(c,title,600,ts,true)}
- tl.slice(0,2).forEach((row,i)=>write(c,row,direction(row)==="rtl"?RIGHT:165,39+i*(ts+6),ts,true,"#fff"));
- let profile=globalThis.StudyProfile?.label||"";const sub=l?.chapter||profile;
- if(sub&&typeof sub==="string"){let short=wrap(c,sub,590,14,true)[0];write(c,short,RIGHT,108,14,true,"#fff","rtl")}
+ let ts=23,tl=wrap(c,title,620,ts,true);if(tl.length>1){ts=19;tl=wrap(c,title,630,ts,true)}
+ write(c,tl[0]||title,direction(title)==="rtl"?RIGHT:120,28,ts,true,"#fff");
+ const sub=l?.chapter||globalThis.StudyProfile?.label||"";
+ if(sub&&typeof sub==="string")write(c,wrap(c,sub,620,13,true)[0],RIGHT,58,13,true,"#fff","rtl");
  const note=l?.sourceReview?.status==="book-verified"?"المصدر: "+l.sourceReview.book+" · طبعة "+l.sourceReview.edition+" · ص "+l.fromPage+"–"+l.toPage:l?.sourceReview?.status==="skills-reviewed"?"مرجع مهارة الدرس: كتاب "+(StudySubjectNames[s]||s)+" 1448هـ · ص "+l.sourceReview.page+"–"+l.sourceReview.endPage+" · نسخة مراجعة":StudyBookSource.draft;
- write(c,note,RIGHT,148,14,false,"#607170","rtl");
- stroke(c,LEFT,1080,RIGHT,1080,border,1);write(c,"المذاكر الذكي",RIGHT,1086,14,true,accent,"rtl");write(c,index+" / "+total,LEFT,1086,14,false,ink,"ltr");
+ write(c,wrap(c,note,WIDTH,12,false)[0]||note,RIGHT,86,12,false,"#607170","rtl");
+ stroke(c,LEFT,1080,RIGHT,1080,border,1);write(c,"المذاكر الذكي",RIGHT,1084,13,true,accent,"rtl");write(c,index+" / "+total,LEFT,1084,13,false,ink,"ltr");
 }
 // Include genuine equation rules from the existing lesson bank, without importing generic concept labels as equations.
 function enrich(s,l,mode,ss){
@@ -242,46 +242,54 @@ function enrich(s,l,mode,ss){
 }
 async function getSections(s,lessons,mode){StudyBookSource.assertAllowed();const g1s1=lessons.every(l=>l.g1s1),custom=!g1s1&&legacy.has(s)?await load("summary-"+s+"-v10.json"):null,extras=!g1s1&&!custom&&!lessons.every(l=>l.v13||l.topic)?await load("summary-extra-v10.json"):null;return lessons.map(l=>{if(custom&&!custom[l.id])throw Error("محتوى الدرس غير متاح: "+l.title);return {l,sections:enrich(s,l,mode,StudySummaryV12.sections(s,l,mode,baseSections(s,l,custom?.[l.id],extras,mode))).filter(x=>x.rows.length)}})}
 
-async function render(s,lessons,mode="full",progress=()=>{},adapter){
+async function render(s,lessons,mode="full",progress=()=>{},adapter,shouldCancel){
  if(!lessons.length)throw Error("حدد درسًا أولًا.");if(!["full","short","cram"].includes(mode))throw Error("نوع الملخص غير صالح.");
  if(!adapter)await fonts();adapter=adapter||adapterDefault();
  const t=theme(s);
  let plans=[],probe=adapter.create().getContext("2d");
- const sections=(await getSections(s,lessons,mode)).map(({l,sections})=>({l,sections:sections.flatMap(x=>x.kind==="review"?[
- section(x.title,"question",x.rows.map((r,i)=>(i+1)+". "+r.review.prompt)),
- section("إجابات المراجعة (بعد المحاولة)","answer",x.rows.flatMap((r,i)=>[(i+1)+". "+r.review.answer,r.review.explanation]))]:[x])}));
+ const raw=await getSections(s,lessons,mode);
+ // PDF-only compaction: review Q+A in one card (no duplicated split cards),
+ // per-lesson source cards collapse into one closing source card.
+ let closingSource=null;
+ const sections=raw.map(({l,sections:ss})=>({l,sections:ss.flatMap(x=>{
+   if(x.kind==="source"){closingSource=closingSource||x;return[]}
+   if(x.kind==="review")return[section(x.title,"example",x.rows.flatMap((r,i)=>[(i+1)+". "+r.review.prompt,"الإجابة: "+r.review.answer,...(r.review.explanation?[r.review.explanation]:[])]))];
+   return[x]})}));
  if(mode==="cram"){
-  const cw=348,cols=[RIGHT-cw,LEFT];let page={l:null,cards:[]},col=0,y=TOP;
-  for(const {sections:ss} of sections){for(const r of splitCards(probe,ss,cw,mode,BOTTOM-TOP)){
-    if(y+r.h>BOTTOM){col++;y=TOP;if(col===2){plans.push(page);page={l:null,cards:[]};col=0}}
-    page.cards.push({r,x:cols[col],y});y+=r.h+13;
-  }}if(page.cards.length)plans.push(page);
+  const cw=355,cols=[RIGHT-cw,LEFT];let page={l:null,cards:[]},col=0,y=TOP;
+  const push=(r,l)=>{if(y+r.h>BOTTOM){col++;y=TOP;if(col===2){plans.push(page);page={l,cards:[]};col=0}}if(!page.l)page.l=l;page.cards.push({r,x:cols[col],y});y+=r.h+8;};
+  for(const {l,sections:ss} of sections){
+   if(lessons.length>1)push(splitCards(probe,[section(l.title,"key",[])],cw,mode,BOTTOM-TOP)[0],l);
+   for(const r of splitCards(probe,ss,cw,mode,BOTTOM-TOP))push(r,l);
+  }
+  if(closingSource)for(const r of splitCards(probe,[closingSource],cw,mode,BOTTOM-TOP))push(r,lessons.at(-1));
+  if(page.cards.length)plans.push(page);
  }else{
+  // Continuous flow across lessons (model-style): no page break per lesson.
+  let page={l:lessons[0],cards:[]},y=TOP;
+  const push=(r,l)=>{if(y+r.h>BOTTOM&&page.cards.length){plans.push(page);page={l,cards:[]};y=TOP}if(r.h>BOTTOM-TOP)throw Error("فقرة طويلة في "+l.title);page.cards.push({r,x:LEFT,y});y+=r.h+8;};
   if(mode==="full"&&lessons.length>1){
    const indexLesson={title:"فهرس الدروس المختارة",chapter:"دليل المراجعة"};
-   const indexRows=lessons.map((l,i)=>({text:(i+1)+". "+l.title+" — "+l.chapter,bullet:true}));
-   let page={l:indexLesson,cards:[]},y=TOP;
-   for(const r of splitCards(probe,[section("الدروس", "concept",indexRows)],WIDTH,mode,BOTTOM-TOP)){
-    if(y+r.h>BOTTOM&&page.cards.length){plans.push(page);page={l:indexLesson,cards:[]};y=TOP;}
-    page.cards.push({r,x:LEFT,y});y+=r.h+12;
-   }
-   if(page.cards.length)plans.push(page);
+   const indexRows=lessons.map((l,i)=>({text:(i+1)+". "+l.title+" — "+l.chapter+(l.fromPage?" · ص"+l.fromPage+" من الكتاب":""),bullet:true}));
+   page.l=indexLesson;
+   for(const r of splitCards(probe,[section("الدروس","concept",indexRows)],WIDTH,mode,BOTTOM-TOP))push(r,indexLesson);
   }
   for(const {l,sections:ss} of sections){
-   let page={l,cards:[]},y=TOP;
-   for(const r of splitCards(probe,ss,WIDTH,mode,BOTTOM-TOP)){
-    if(y+r.h>BOTTOM&&page.cards.length){plans.push(page);page={l,cards:[]};y=TOP}
-    if(r.h>BOTTOM-TOP)throw Error("فقرة طويلة في "+l.title);
-    page.cards.push({r,x:LEFT,y});y+=r.h+12;
-   }if(page.cards.length)plans.push(page);
+   if(lessons.length>1)push(splitCards(probe,[section(l.title+(l.fromPage?" · ص"+l.fromPage+"–"+l.toPage+" من الكتاب":""),"key",[l.chapter||""])],WIDTH,mode,BOTTOM-TOP)[0],l);
+   for(const r of splitCards(probe,ss,WIDTH,mode,BOTTOM-TOP))push(r,l);
   }
+  if(closingSource)for(const r of splitCards(probe,[closingSource],WIDTH,mode,BOTTOM-TOP))push(r,lessons.at(-1));
+  if(page.cards.length)plans.push(page);
  }
+ const S=plans.length>50?1.35:1.75;
  let out=[];
  for(let i=0;i<plans.length;i++){
-  const p=plans[i],canvas=adapter.create();canvas.width=W*S;canvas.height=H*S;const c=canvas.getContext("2d");c.scale(S,S);
+  if(shouldCancel&&shouldCancel()){const e=Error("cancelled");e.cancelled=true;throw e}
+  const p=plans[i],canvas=adapter.create();canvas.width=Math.round(W*S);canvas.height=Math.round(H*S);const c=canvas.getContext("2d");c.scale(S,S);
   header(c,s,p.l,mode,i+1,plans.length,t,lessons.some(l=>l.topic));
   for(const {r,x,y} of p.cards)await drawCard(c,r,x,y,t,adapter);
   out.push(await adapter.jpeg(canvas));progress(i+1,plans.length);
+  if(i%4===3)await new Promise(r=>setTimeout(r,0)); // let progress paint; keep UI responsive
  }
  return out;
 }
