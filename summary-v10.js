@@ -154,7 +154,7 @@ function drawDiagram(c,layout,x,y,t,w){const {d,scale}=layout;c.save();c.transla
  for(const [x1,y1,x2,y2] of d.lines||[])stroke(c,x1,y1,x2,y2,t[0],3);
  for(const [x1,y1,x2,y2] of d.arrows||[]){stroke(c,x1,y1,x2,y2,t[3],2);const a=Math.atan2(y2-y1,x2-x1);c.fillStyle=t[3];c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-.45),y2-9*Math.sin(a-.45));c.lineTo(x2-9*Math.cos(a+.45),y2-9*Math.sin(a+.45));c.closePath();c.fill();}
  for(const [label,nx,ny,nw,nh=38] of d.nodes||[]){rect(c,nx-nw/2,ny-nh/2,nw,nh,t[1],8);c.strokeStyle=t[0];c.lineWidth=1.5;c.strokeRect(nx-nw/2,ny-nh/2,nw,nh);const fs=d.fontSize||19,lines=String(label).split("\n");c.font=f(fs,true);c.fillStyle=t[3];c.textAlign="center";c.textBaseline="middle";c.direction=direction(label);lines.forEach((ln,i)=>c.fillText(notation(ln),nx,ny+(i-(lines.length-1)/2)*(fs+3)));}
- for(const [label,nx,ny] of d.labels||[]){c.font=f(16,true);c.fillStyle=t[3];c.textAlign="center";c.textBaseline="middle";c.direction=direction(label);c.fillText(notation(label),nx,ny);}
+ for(const [label,nx,ny,lfs] of d.labels||[]){const fs=lfs||16,lines=String(label).split("\n");c.font=f(fs,true);c.textAlign="center";c.textBaseline="middle";c.direction=direction(label);lines.forEach((ln,i)=>{const ly=ny+(i-(lines.length-1)/2)*(fs+5);c.strokeStyle="rgba(255,255,255,.88)";c.lineWidth=4;c.lineJoin="round";c.strokeText(notation(ln),nx,ly);c.fillStyle=t[3];c.fillText(notation(ln),nx,ly);});}
  c.restore();}
 function drawRichLine(c,line,edgeX,y,n,color,dir){
  c.font=f(n,false);c.fillStyle=color;

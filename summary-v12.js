@@ -49,36 +49,88 @@ function g1Diagram(d){
   if(line)lines.push(line);
   return lines.slice(0,3).join("\n");};
  const pos=new Map();let height=200;
- const arrows=[],labels=[];
+ const arrows=[],rawLabels=[];
+ const hasLabels=edges.some(e=>e[2]);
+ const maxLabelLines=hasLabels?Math.min(3,Math.max(...edges.map(e=>Math.ceil(String(e[2]||"").length/17)))):0;
+ // Edge labels: wrap to short lines at a fixed readable size, anchor at the
+ // middle of the visible arrow segment (between the two boxes, not between
+ // centres), then resolve collisions below so labels never sit on each
+ // other or on node boxes (the hierarchy root->3-kids case overlapped).
+ const EDGE_FS=14;
+ const wrapEdge=t=>{
+  const words=String(t).split(/\s+/),lines=[];let line="";
+  for(const word of words){const next=line?line+" "+word:word;
+   if(line&&next.length>17){lines.push(line);line=word}else line=next;}
+  if(line)lines.push(line);
+  if(lines.length>3){lines.length=3;lines[2]=lines[2].slice(0,16)+"…";}
+  return lines.join("\n");};
  const link=(a,b,label)=>{const A=pos.get(a),B=pos.get(b);if(!A||!B)return;
   const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
-  arrows.push([A[0]+ux*(A[2]/2+4),A[1]+uy*((A[3]||38)/2),B[0]-ux*(B[2]/2+6),B[1]-uy*((B[3]||38)/2+2)]);
-  if(label)labels.push([String(label).length>34?String(label).slice(0,33)+"…":String(label),(A[0]+B[0])/2,(A[1]+B[1])/2-12]);};
+  const ext=(P,sign)=>{const tx=Math.abs(ux)>0.01?(P[2]/2)/Math.abs(ux):1e9,
+   ty=Math.abs(uy)>0.01?((P[3]||38)/2)/Math.abs(uy):1e9;return Math.min(tx,ty);};
+  const tA=Math.min(ext(A)+4,len*0.45),tB=Math.max(len-ext(B)-6,len*0.55);
+  arrows.push([A[0]+ux*tA,A[1]+uy*tA,B[0]-ux*(len-tB),B[1]-uy*(len-tB)]);
+  if(label){let mx=A[0]+ux*(tA+tB)/2,my=A[1]+uy*(tA+tB)/2;
+   if(d.type==="cycle"){const ox=mx-260,oy=my-180,ol=Math.hypot(ox,oy)||1;mx+=ox/ol*16;my+=oy/ol*16;}
+   rawLabels.push({text:wrapEdge(label),x:mx,y:my});}};
  const nodeH=(n,w)=>Math.max(38,wrapLabel(n,w).split("\n").length*21+16);
  if(d.type==="hierarchy"){
   const kids=nodes.slice(1),perRow=Math.min(3,Math.max(1,kids.length)),rows=Math.ceil(kids.length/perRow);
   const rootW=Math.min(440,Math.max(170,nodes[0].length*11+48));
   pos.set(nodes[0],[260,46,rootW,nodeH(nodes[0],rootW)]);
-  let y=46+nodeH(nodes[0],rootW)/2+52;
+  // Wider bands between rows when arrows carry labels, so staggered
+  // labels have somewhere to go.
+  let y=46+nodeH(nodes[0],rootW)/2+(hasLabels?98:52);
   for(let row=0;row<rows;row++){
    const inRow=kids.slice(row*perRow,(row+1)*perRow),w=Math.min(164,484/inRow.length-12);
    const rowH=Math.max(...inRow.map(n=>nodeH(n,w)));
    inRow.forEach((n,col)=>pos.set(n,[260+(col-(inRow.length-1)/2)*(484/inRow.length),y+rowH/2,w,nodeH(n,w)]));
-   y+=rowH+44;}
-  height=y-20;
+   y+=rowH+(hasLabels?82:44);}
+  height=y-(hasLabels?58:20);
  }else if(d.type==="cycle"){
-  height=320;const cx=260,cy=160,rx=168,ry=108;
+  height=hasLabels?372:320;const cx=260,cy=height/2,rx=168,ry=hasLabels?122:108;
   nodes.forEach((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/nodes.length;
    const w=Math.min(196,Math.max(116,n.length*10+40));
    pos.set(n,[cx+rx*Math.cos(a),cy+ry*Math.sin(a),w,nodeH(n,w)]);});
  }else{ // flow / comparison: vertical chain, wide boxes, variable heights
   let y=18;
   for(const n of nodes){const w=Math.min(452,Math.max(190,n.length*10.5+52)),h=nodeH(n,w);
-   pos.set(n,[260,y+h/2,w,h]);y+=h+34;}
-  height=y-14;
+   pos.set(n,[260,y+h/2,w,h]);y+=h+(hasLabels?(maxLabelLines>=3?78:64):34);}
+  height=y-(hasLabels?(maxLabelLines>=3?58:44):14);
  }
  const drawn=edges.length?edges:nodes.slice(1).map((n,i)=>[nodes[i],n,""]);
  drawn.forEach(e=>link(e[0],e[1],e[2]));
+ // Collision resolution: place hardest (widest) labels first; try offsets
+ // in order of increasing displacement and keep the first spot that clears
+ // placed labels and node boxes and stays inside the 520-wide canvas.
+ const nodeBoxes=nodes.map(n=>{const q=pos.get(n);
+  return {x1:q[0]-q[2]/2,x2:q[0]+q[2]/2,y1:q[1]-(q[3]||38)/2,y2:q[1]+(q[3]||38)/2};});
+ const overlaps=(a,b,pad)=>a.x1-pad<b.x2&&b.x1-pad<a.x2&&a.y1-pad<b.y2&&b.y1-pad<a.y2;
+ const offsets=[];
+ for(const dy of [0,-17,17,-34,34,-51,51,-68,68,-85,85,-102,102,-119,119])
+  for(const dx of [0,-38,38,-76,76,-114,114,-152,152,-190,190])
+   offsets.push([dx,dy]);
+ offsets.sort((p,q)=>(Math.abs(p[1])+Math.abs(p[0])*0.55)-(Math.abs(q[1])+Math.abs(q[0])*0.55));
+ const placed=[],labels=[];
+ for(const raw of rawLabels.slice().sort((a,b)=>b.text.length-a.text.length)){
+  const lines=raw.text.split("\n");
+  const w=Math.max(...lines.map(s=>s.length))*8.4+8,h=lines.length*(EDGE_FS+5)+4;
+  let best=null,bestCost=1e18;
+  for(const [dx,dy] of offsets){
+   const cx=Math.min(514-w/2,Math.max(6+w/2,raw.x+dx)),cy=raw.y+dy;
+   const box={x1:cx-w/2,x2:cx+w/2,y1:cy-h/2,y2:cy+h/2};
+   if(box.y1<3)continue;
+   let cost=Math.abs(dy)+Math.abs(dx)*0.55;
+   const area=b=>Math.max(0,Math.min(box.x2,b.x2)-Math.max(box.x1,b.x1))*Math.max(0,Math.min(box.y2,b.y2)-Math.max(box.y1,b.y1));
+   for(const p of placed)if(overlaps(box,p,3))cost+=4000+area(p);
+   for(const nb of nodeBoxes)if(overlaps(box,nb,2))cost+=4000+area(nb);
+   if(cost<bestCost){bestCost=cost;best={cx,cy,box};}
+   if(cost<4000)break;
+  }
+  placed.push(best.box);
+  labels.push([raw.text,Math.round(best.cx),Math.round(best.cy),EDGE_FS]);
+  height=Math.max(height,Math.ceil(best.box.y2+6));
+ }
  return {title:d.title||"رسم توضيحي",caption:d.caption||"",alt:d.alt||d.title||"رسم توضيحي",height,
   fontSize:nodes.some(n=>n.length>30)?14:nodes.some(n=>n.length>22)?15:17,
   nodes:nodes.map(n=>{const q=pos.get(n);return [wrapLabel(n,q[2]),q[0],q[1],q[2],q[3]];}),
