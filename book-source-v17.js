@@ -34,12 +34,12 @@ function readProfile(){
   }
   return null;
 }
-const inVerifiedScope=p=>!!p&&p.stage==="secondary"&&p.grade===1&&[1,2].includes(p.term);
+const inVerifiedScope=p=>!!p&&p.stage==="secondary"&&[1,2].includes(p.grade)&&[1,2].includes(p.term);
 const allowed=()=>preview||verifiedRelease||inVerifiedScope(readProfile());
 const isRestricted=view=>restricted.has(view);
 const notice="المصدر المطلوب: الكتاب المدرسي السعودي. لم يُبنَ محتوى هذا الصف أو الفصل على كتابه بعد، فلا تُعرض ملخصات أو أسئلة غير مبنية على الكتاب.";
 const draft="نسخة مراجعة محلية — محتوى غير موثق بعد مقابل كتاب الوزارة.";
-const released="محتوى أول ثانوي · الفصلان الأول والثاني مبني على الكتب المدرسية السعودية، وطبعة كل مادة موضحة في قسم المصدر داخل دروسها، ولا تُنسب مادة لطبعة 1448هـ إلا إذا كان مصدرها كذلك فعلًا.";
+const released="محتوى أول وثاني ثانوي · الفصلان الأول والثاني مبني على الكتب المدرسية السعودية، وطبعة كل مادة موضحة في قسم المصدر داخل دروسها، ولا تُنسب مادة لطبعة 1448هـ إلا إذا كان مصدرها كذلك فعلًا.";
 function description(){return inVerifiedScope(readProfile())?released:preview?draft:notice;}
 function assertAllowed(){if(!allowed())throw Error("المحتوى قيد المطابقة مع الكتب المدرسية المعتمدة.");}
 globalThis.StudyBookSource=Object.freeze({edition,official,preview,verifiedRelease,get verifiedScope(){return inVerifiedScope(readProfile());},profile:readProfile,normalizeProfile,allowed,isRestricted,notice,draft,released,description,assertAllowed});

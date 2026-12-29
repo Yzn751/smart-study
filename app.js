@@ -18,7 +18,7 @@ const maxPage=()=>indexedSecondMath()?160:state.subject==="p1-science"&&lessons(
 function chemistryShortcut(host,lessonScreen=false){
  if(!host)return;
  host.replaceChildren();const p=StudyProfile.profile, available=p.stage==="secondary"&&p.grade===2&&p.term===1&&StudyCurriculum.list(p).includes("chemistry");
- host.hidden=!available||(lessonScreen&&!/^(?:g2-)?chemistry$/.test(state.subject));
+ host.hidden=!available||(catalog.chemistry||[]).some(l=>l.sourceReview?.status==="book-verified")||(lessonScreen&&!/^(?:g2-)?chemistry$/.test(state.subject));
  if(host.hidden)return;
  const full=catalog.chemistry&&catalog.chemistry.length===28;
  if(lessonScreen&&full){host.append(el("strong","","فهرس مسودة الكيمياء 2-1 · 7 فصول · 28 درسًا"),el("p","note","اختر الدروس مباشرة، أو أدخل أرقام الصفحات المطبوعة من الكتاب. ترقيم الصفحات استرشادي وغير موثق مقابل صفحات طبعة 1448."));return;}
@@ -51,7 +51,7 @@ function renderLessons(){
   shown.forEach(l=>{
    const label=el("label",state.ids.has(l.id)?"lessonChecked":"lesson");const check=el("input");check.type="checkbox";check.checked=state.ids.has(l.id);check.disabled=state.busy;
    check.onchange=()=>{check.checked?state.ids.add(l.id):state.ids.delete(l.id);label.className=check.checked?"lessonChecked":"lesson";update();b.textContent=group.every(x=>state.ids.has(x.id))?(topicOnly&&!indexed?"إلغاء تحديد الموضوعات":"إلغاء الفصل"):(topicOnly&&!indexed?"تحديد الموضوعات":"تحديد الفصل");};
-   const name=el("span","lessonName");name.append(el("strong","",l.title),el("small",l.sourceReview?.status==="index-draft"?"sourceIndexDraft":"",l.sourceReview?.status==="skills-reviewed"?"مرجع مهارة الدرس · ص "+l.fromPage+"–"+l.toPage:l.sourceReview?.status==="index-draft"?"فهرس 1448 · صفحات غير متحققة · مسودة":l.sourceReview?.status==="toc-draft"?"مرجع الفهرس · ص "+l.fromPage+"–"+l.toPage+" · مسودة":"غير موثق مقابل الكتاب · الدرس "+l.id+" · "+(l.text?"مرجع صفحات ":"الصفحات ")+l.fromPage+"–"+l.toPage));label.append(check,name);block.append(label);
+   const name=el("span","lessonName");name.append(el("strong","",l.title),el("small",l.sourceReview?.status==="index-draft"?"sourceIndexDraft":"",l.sourceReview?.status==="book-verified"?"مبني على الكتاب · "+l.sourceReview.edition+" · ص "+l.fromPage+"–"+l.toPage:l.sourceReview?.status==="skills-reviewed"?"مرجع مهارة الدرس · ص "+l.fromPage+"–"+l.toPage:l.sourceReview?.status==="index-draft"?"فهرس 1448 · صفحات غير متحققة · مسودة":l.sourceReview?.status==="toc-draft"?"مرجع الفهرس · ص "+l.fromPage+"–"+l.toPage+" · مسودة":"غير موثق مقابل الكتاب · الدرس "+l.id+" · "+(l.text?"مرجع صفحات ":"الصفحات ")+l.fromPage+"–"+l.toPage));label.append(check,name);block.append(label);
   });target.append(block);
  });
  if(!any){target.append(el("p","empty","لا توجد نتائج مطابقة."),StudyUX.button("مسح البحث",()=>{$("query").value="";renderLessons()}));}

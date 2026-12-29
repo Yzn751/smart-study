@@ -75,9 +75,9 @@ for(const [subjectId,subject] of Object.entries(data)){
           ...(l.laws||[]).map(x=>({kind:"text",text:x.name+": "+(x.symbolic||x.formula)+" — "+x.meaning+((x.symbols||[]).length?" | الرموز: "+x.symbols.map(sy=>sy.symbol+" = "+sy.meaning+(sy.unit?" ("+sy.unit+")":"")).join("، "):"")}))
         ];
     }
-    if(globalThis.StudyData&&globalThis.StudyData.glossary&&glossary.length)
+    if(globalThis.StudyData&&globalThis.StudyData.glossary)
       globalThis.StudyData.glossary[key]=glossary;
-    if(globalThis.LawBank&&laws.length)
+    if(globalThis.LawBank)
       globalThis.LawBank[key]=laws;
     if(globalThis.StudyData&&globalThis.StudyData.comparisons)
       globalThis.StudyData.comparisons[key]=subject.lessons.flatMap(l=>
