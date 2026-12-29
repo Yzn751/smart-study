@@ -9,36 +9,53 @@
 <link rel="icon" href="./icon-v71.png"/>
 <link rel="apple-touch-icon" href="./icon-v71.png"/>
 <link rel="manifest" href="./manifest-v71.json"/>
-<link rel="stylesheet" href="./style.css?v=11"/>
+<link rel="stylesheet" href="./style.css?v=23"/>
 <title>المذاكر الذكي</title>
+<script defer src="./book-source-v17.js?v=17"></script>
 <script defer src="./catalog.js?v=3"></script>
 <script defer src="./pdf.js?v=3"></script>
 <script defer src="./exam-bank.js?v=3"></script>
 <script defer src="./objective-bank.js?v=6"></script>
-<script defer src="./exam.js?v=11"></script>
+<script defer src="./exam.js?v=19"></script>
 <script defer src="./law-layout.js?v=31"></script>
 <script defer src="./elements.js?v=4"></script>
 <script defer src="./extras.js?v=11"></script>
 <script defer src="./study-data.js?v=6"></script>
 <script defer src="./cram-data.js?v=6"></script>
 <script defer src="./new-content.js?v=7"></script>
-<script defer src="./curriculum.js?v=9"></script>
+<script defer src="./curriculum.js?v=23"></script>
 <script defer src="./review-packs.js?v=8"></script>
 <script defer src="./school-review.js?v=9"></script>
-<script defer src="./profile.js?v=9"></script>
-<script defer src="./new-subjects.js?v=8"></script>
+<script defer src="./school-content-v13.js?v=13"></script>
+<script defer src="./school-content-v15.js?v=15"></script>
+<script defer src="./source-review-v16.js?v=16"></script>
+<script defer src="./source-review-v18.js?v=18"></script>
+<script defer src="./source-review-v19.js?v=19"></script>
+<script defer src="./source-review-v20.js?v=20"></script>
+<script defer src="./source-review-v21.js?v=21"></script>
+<script defer src="./source-review-v22.js?v=22"></script>
+<script defer src="./source-review-v23.js?v=23"></script>
+<script defer src="./profile.js?v=19"></script>
+<script defer src="./new-subjects.js?v=22"></script>
 <script defer src="./question-quality-v11.js?v=11"></script>
+<script defer src="./school-scope.js?v=22"></script>
 <script defer src="./text-summary.js?v=8"></script>
 <script defer src="./all-subjects-v10.js?v=10"></script>
-<script defer src="./summary-v10.js?v=11"></script>
-<script defer src="./ux-v11.js?v=11"></script>
-<script defer src="./dashboard.js?v=11"></script>
-<script defer src="./interactive.js?v=11"></script>
+<script defer src="./foundation-visual-v13.js?v=13"></script>
+<script defer src="./summary-v12.js?v=23"></script>
+<script defer src="./summary-v10.js?v=19"></script>
+<script defer src="./ux-v11.js?v=12"></script>
+<script defer src="./dashboard.js?v=23"></script>
+<script defer src="./interactive.js?v=19"></script>
 <script defer src="./cram.js?v=7"></script>
 <script defer src="./group-config.js?v=7g"></script>
 <script defer src="./analytics.js?v=11"></script>
-<script defer src="./group.js?v=11"></script>
-<script defer src="./app.js?v=11"></script>
+<script defer src="./group.js?v=17"></script>
+<script defer src="./content-g1s1-data.js?v=1"></script>
+<script defer src="./content-g1s1.js?v=1"></script>
+<script defer src="./content-g1s2-data.js?v=1"></script>
+<script defer src="./content-g1s2.js?v=1"></script>
+<script defer src="./app.js?v=22"></script>
 <style>
 /* Welcome screen: first visit only, under one second. */
 .appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss .7s linear forwards}
@@ -62,9 +79,10 @@
 <main class="shell">
 <header class="header"><button type="button" class="brand" data-view="home" aria-label="الرئيسية"><img class="logo" src="./icon-v71.png" alt=""><div><h1>المذاكر الذكي</h1><p id="profile-label">المرحلة الثانوية</p></div></button><button type="button" id="profile-change" class="profileChange">تغيير الصف</button><button type="button" class="searchShortcut" data-view="search" aria-label="البحث الشامل">بحث <span aria-hidden="true">⌕</span></button></header>
 <nav class="featureNav mainNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study" data-view="home">الرئيسية</button><button type="button" id="nav-summary" data-view="summary">الملخصات</button><button type="button" id="nav-exams" data-view="exams">الاختبارات</button><button type="button" id="nav-progress" data-view="progress">مستواي</button><button type="button" id="nav-tools" data-view="tools">الأدوات</button><button type="button" id="nav-search" data-view="search">البحث</button></nav>
+<section id="book-policy-banner" class="panel" role="status"><strong>مصادر المحتوى: الكتب المدرسية السعودية فقط</strong><p id="book-policy-text" class="note"></p></section>
 <div id="page-breadcrumb" class="pageBreadcrumb" hidden><button type="button" id="back-page">→ رجوع</button><span id="page-name"></span></div>
 <section id="home-panel" class="homePage" hidden>
-<div class="hero"><div><p class="heroLabel" id="hero-profile">المرحلة الثانوية</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
+<div class="schoolScopeBanner"><div><strong>توزيع مدرستي</strong><p id="scope-home-note" class="note"></p></div><button id="home-school-scope" class="secondary" type="button">تحديد المواد والفصول</button></div><div class="hero"><div><p class="heroLabel" id="hero-profile">المرحلة الثانوية</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
 <div id="resume-card"></div><div id="quick-home"></div>
 <div class="pageSectionHeading"><h2>وش تبي تذاكر؟</h2></div>
 <div class="tileGrid">
@@ -76,7 +94,7 @@
 <button type="button" class="tile" data-view="tools"><img class="featureIcon" alt="" width="48" height="48" src="./feature-tools.png"><strong>أدوات المذاكرة</strong><small>قوانين، مصطلحات، مقارنات</small><span class="tileArrow">←</span></button>
 </div></section>
 <section class="featurePanel" id="exams-panel" hidden><div class="pageIntro"><h2>الاختبارات</h2><p>اختر طريقة التدريب المناسبة لك.</p></div><div class="tileGrid">
-<button class="tile" type="button" data-view="interactive"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>اختبار تفاعلي</strong><small>حل الأسئلة وشوف التصحيح والشرح</small><span class="tileArrow">←</span></button>
+<button class="tile" type="button" data-view="interactive"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>اختبار تفاعلي</strong><small>تدريب دون مؤقّت مع التصحيح والشرح</small><span class="tileArrow">←</span></button>
 <button class="tile" type="button" data-view="group"><img class="featureIcon" alt="" width="48" height="48" src="./feature-group.png"><strong>اختبار جماعي</strong><small>أنشئ اختبارًا أو انضم برمز</small><span class="tileArrow">←</span></button>
 <button class="tile" type="button" data-view="exam"><img class="featureIcon" alt="" width="48" height="48" src="./feature-exam.png"><strong>اختبار PDF</strong><small>ورقة أسئلة مع نموذج الإجابات في النهاية</small><span class="tileArrow">←</span></button>
 <button class="tile" type="button" data-view="challenge"><img class="featureIcon" alt="" width="48" height="48" src="./feature-challenge.png"><strong>محاكاة الاختبار النهائي</strong><small>اختبار تفاعلي مؤقت من الدروس التي تختارها</small><span class="tileArrow">←</span></button>
@@ -90,6 +108,7 @@
 <button class="tile" type="button" data-view="search"><img class="featureIcon" alt="" width="48" height="48" src="./feature-search.png"><strong>البحث الشامل</strong><small>الدروس والمصطلحات والقوانين</small><span class="tileArrow">←</span></button>
 <button class="tile" type="button" data-view="plan"><img class="featureIcon" alt="" width="48" height="48" src="./feature-plan.png"><strong>خطة المذاكرة</strong><small>نظّم مراجعتك قبل الاختبار</small><span class="tileArrow">←</span></button>
 </div></section>
+<section class="panel featurePanel" id="book-pending-panel" hidden><h2>المحتوى قيد المطابقة</h2><p>لن تُعرض ملخصات أو أسئلة لم تُبنَ على الكتاب المدرسي السعودي بعد. بيانات تقدمك وخططك محفوظة.</p><p class="note" id="book-pending-profile"></p><p><button type="button" class="primary" id="book-pending-change">تغيير الصف أو الفصل الدراسي</button></p><p><a class="textButton" href="https://www.ien.edu.sa/" target="_blank" rel="noopener noreferrer">بوابة عين</a> · <a class="textButton" href="https://schools.madrasati.sa/" target="_blank" rel="noopener noreferrer">منصة مدرستي</a></p><button type="button" class="secondary" data-view="home">العودة للرئيسية</button></section>
 <section class="panel featurePanel" id="progress-panel" hidden></section>
 <section class="panel featurePanel" id="plan-panel" hidden></section>
 <section class="panel featurePanel" id="search-panel" hidden></section>
@@ -103,22 +122,23 @@
 <form class="workspace" id="study-form" hidden>
 <div class="pageIntro"><h2 id="flow-title">الملخصات</h2><p id="flow-description"></p></div>
 <div class="wizardSteps" id="wizard-steps"><span id="wizard-one">1. المادة</span><span id="wizard-two">2. الدروس</span><span id="wizard-three">3. الإعدادات</span></div>
-<section class="panel" id="flow-subject"><h2>اختر المادة الدراسية</h2><p class="coverageNote" id="coverage-note"></p><div id="quick-subjects"></div><div class="subjects" id="subjects"></div></section>
-<section class="panel" id="flow-lessons"><div class="sectionHeading"><h2>حدد الدروس أو الصفحات</h2><span class="count" id="lesson-count">0 درس</span></div>
-<div class="segment"><button id="by-lessons" class="on" type="button">حسب الدروس</button><button id="by-pages" type="button">حسب الصفحات</button></div>
-<div id="lesson-picker"><div class="searchRow"><input id="query" type="search" placeholder="ابحث عن اسم الدرس أو رقمه" aria-label="ابحث عن اسم الدرس أو رقمه"/><button type="button" id="select-all" class="textButton">تحديد الكل</button></div><div class="list" id="lesson-list"></div></div>
+<section class="panel" id="flow-subject"><h2>اختر المادة الدراسية</h2><p class="coverageNote" id="coverage-note"></p><button type="button" class="secondary schoolScopeButton" id="subject-school-scope">تحديد مواد وفصول مدرستي</button><div id="book-shortcut" class="bookShortcut" hidden></div><div id="quick-subjects"></div><div class="subjects" id="subjects"></div></section>
+<section class="panel" id="flow-lessons"><div class="sectionHeading"><h2 id="lesson-heading">حدد الدروس أو الصفحات</h2><span class="count" id="lesson-count">0 درس</span></div>
+<div id="book-lesson-info" class="bookShortcut" hidden></div><div class="segment"><button id="by-lessons" class="on" type="button">حسب الدروس</button><button id="by-pages" type="button">حسب الصفحات</button></div>
+<button type="button" class="secondary schoolScopeButton" id="lesson-school-scope">تحديد الفصول حسب توزيع مدرستي</button><div id="lesson-picker"><div class="searchRow"><input id="query" type="search" placeholder="ابحث عن اسم الدرس أو رقمه" aria-label="ابحث عن اسم الدرس أو رقمه"/><button type="button" id="select-all" class="textButton">تحديد الكل</button></div><div class="list" id="lesson-list"></div></div>
 <div id="page-picker" hidden><div class="fields"><label>من صفحة الكتاب<input id="from" type="number" min="1" inputmode="numeric" placeholder="83"/></label><label>إلى صفحة الكتاب<input id="to" type="number" min="1" inputmode="numeric" placeholder="96"/></label></div><p class="note" id="page-note">استخدم رقم الصفحة المطبوع في الكتاب. يختار التطبيق الدروس التي تتقاطع مع تحديدك.</p><div class="selectedNames" id="page-lessons"></div></div>
 </section>
-<section class="panel" id="flow-options"><div id="summary-options"><h2>نوع الملخص</h2><div class="modes">
-<button type="button" class="modeActive" id="full"><strong>ملخص شامل</strong><small>شرح موسع، تعريفات وقوانين وعلاقات، وأمثلة وأسئلة مع الإجابة</small></button>
-<button type="button" class="mode" id="short"><strong>ملخص مختصر</strong><small>القواعد والمفاهيم الأساسية وقوانين الدرس ومثال مختار</small></button></div></div>
+<section class="panel" id="flow-options"><div id="summary-options"><h2 id="summary-level-heading" tabindex="-1">اختر مستوى الملخص أولًا</h2><p class="note">ثلاثة مستويات لكل درس: شامل للمذاكرة، مختصر للمراجعة، وزنقة للأساسيات قبل الاختبار. اختر مستوى ليفتح الملخص.</p><div class="modes summaryModes">
+<button type="button" class="modeActive" id="full"><strong>شامل</strong><small>شرح موسع، تعريفات وقوانين وعلاقات، وأمثلة وأسئلة مع الإجابة</small></button>
+<button type="button" class="mode" id="short"><strong>مختصر</strong><small>القواعد والمفاهيم الأساسية وقوانين الدرس ومثال مختار</small></button>
+<button type="button" class="mode" id="cram-mode"><strong>زنقة</strong><small>الأساسيات والمفاهيم الرئيسية والقوانين المهمة فقط</small></button></div></div>
 <div id="cram-options" hidden><h2>زنقة</h2><p class="note cramNote">مراجعة اللحظات الأخيرة: أهم القوانين والفروق والكلمات المفتاحية فقط، بتصميم عمودين يجمع الدروس المختارة. لا يغني عن المذاكرة.</p></div>
 <div id="exam-options" hidden><h2>نوع الأسئلة</h2><div class="exam-types" id="exam-types"><button type="button" data-type="mixed" class="modeActive">متنوعة</button><button type="button" data-type="mc" class="mode">اختيار من متعدد</button><button type="button" data-type="tf" class="mode">صح أو خطأ</button><button type="button" data-type="open" class="mode" id="open-type">مقالي</button></div>
 <h2 class="spaced">عدد الأسئلة</h2><div class="exam-counts" id="exam-counts"><button type="button" data-count="5" class="mode">5 سؤال</button><button type="button" data-count="10" class="mode">10 سؤال</button><button type="button" data-count="15" class="mode">15 سؤال</button><button type="button" data-count="20" class="mode">20 سؤال</button><button type="button" data-count="30" class="mode">30 سؤال</button><button type="button" data-count="40" class="mode">40 سؤال</button><button type="button" data-count="50" class="mode">50 سؤال</button><button type="button" data-count="60" class="mode">60 سؤال</button><button type="button" data-count="80" class="mode">80 سؤال</button><button type="button" data-count="100" class="mode">100 سؤال</button><button type="button" data-count="150" class="mode">150 سؤال</button><button type="button" data-count="200" class="mode">200 سؤال</button><button type="button" data-count="9999" class="mode">كل المتاح</button></div><p class="note" id="exam-note"></p></div>
 <div id="diagnostic-options" hidden><h2>اختبار تحديد المستوى</h2><p class="note">أسئلة متنوعة من الدروس المحددة. النتيجة تقديرية وتوضح ما تحتاج إلى مراجعته.</p></div><div id="challenge-options" hidden><label for="challenge-time">مدة الاختبار بالدقائق</label><select id="challenge-time"><option value="15">15 دقيقة</option><option value="30" selected>30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">60 دقيقة</option></select><p class="note">محاكاة تدريبية وليست نموذجًا رسميًا.</p></div><p class="error" id="error" role="alert" hidden></p>
 <div class="progress" id="progress" hidden aria-label="تقدم تجهيز الملف"><div id="bar"></div></div><p class="status" id="status" aria-live="polite"></p>
 <div class="actionRow"><button type="button" class="primary" id="read-summary" hidden>اقرأ الملخص</button><span id="selection-count">0 درس · 0 صفحة PDF</span><button class="primary" id="generate" type="submit" disabled>إنشاء الملخص PDF</button></div>
-<p class="sourceNote">المحتوى من إعداد مستقل للمراجعة والتدريب؛ يُراجع مع الكتاب المدرسي.</p>
+<p class="sourceNote">المصدر: الكتاب المدرسي السعودي، وطبعة كل مادة موضحة في قسم المصدر داخل الملخص.</p>
 </section><div class="wizardActions"><button type="button" class="secondary" id="wizard-prev">السابق</button><button type="button" class="primary" id="wizard-next">التالي</button></div></form>
 <section class="panel" id="summary-reader" hidden></section>
 <section class="result" id="result" hidden><div class="resultHeading"><div><h2 id="result-title">ملخصك جاهز</h2><p id="result-info"></p></div><a class="primary" id="download" download>تحميل PDF</a><a class="openLink" id="open" target="_blank" rel="noopener">فتح الملف</a></div><p class="downloadHint">إذا لم تظهر المعاينة على الجوال، استخدم زر فتح الملف أو تحميل PDF.</p><iframe class="preview" id="preview" title="معاينة ملف PDF"></iframe></section>

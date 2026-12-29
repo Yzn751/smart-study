@@ -3,6 +3,7 @@
 const W=794,H=1123,S=2;
 const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function pool(subject,lesson,type,interactive){
+ if(globalThis.StudyBookSource&&!StudyBookSource.allowed())return [];
  const obj=ObjectiveBank[subject][lesson.id]||[];
  if(type==="mc"||type==="tf")return obj.filter(q=>q.type===type);
  if(type==="open")return interactive?[]:(ExamBank.questions[subject][lesson.id]||[]).map(q=>({...q,type:"open"}));
@@ -48,7 +49,7 @@ function objectiveAsset(q,answer){
  const plain=t=>{for(const line of textLines(ctx,isolateMath(t.trim()),640)){ctx.fillText(line,650,y);y+=size+7;}};
  for(const m of String(text).matchAll(re)){plain(text.slice(start,m.index));const a=m[2].split(";").map(r=>r.split(","));const cw=Math.max(35,...a.flat().map(v=>ctx.measureText(v).width+22)),rh=size+9,w=cw*a[0].length,x=630-w;ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.strokeStyle=color;ctx.lineWidth=1.6;for(let r=0;r<a.length;r++)for(let j=0;j<a[r].length;j++)ctx.fillText(a[r][j],x+j*cw+cw/2,y+r*rh+3);for(const side of [x-7,x+w+7]){ctx.beginPath();if(m[1]==="M")ctx.moveTo(side+(side<x?5:-5),y);else ctx.moveTo(side,y);ctx.lineTo(side,y);ctx.lineTo(side,y+a.length*rh);if(m[1]==="M")ctx.lineTo(side+(side<x?5:-5),y+a.length*rh);ctx.stroke();}ctx.restore();y+=a.length*rh+8;start=m.index+m[0].length;}plain(text.slice(start));};
 
- if(answer){draw("الإجابة: "+q.answer,19,true,"#147858");draw(q.explanation,17,false,"#17384b");}
+ if(answer){draw("الإجابة: "+q.answer,19,true,"#147858");draw(q.explanation,17,false,"#17384b");if(q.sourceReview?.status==="skills-reviewed")draw("مرجع المهارة: كتاب "+(StudySubjectNames[q.subject]||q.subject)+" 1448هـ، ص "+q.sourceReview.page+"–"+q.sourceReview.endPage,13,false,"#526b78");}
  else {
   draw((q.type==="open"?"أجب: ":q.type==="tf"?"صح أم خطأ: ":"اختر الإجابة الصحيحة: ")+q.prompt,19,true,"#17384b");
   for(let i=0;i<q.options.length;i++)draw(["أ. ","ب. ","ج. ","د. "][i]+q.options[i],17,false,"#17384b");
@@ -66,8 +67,9 @@ function browserAdapter(){
  };
 }
 async function render(subject,questions,adapter=browserAdapter()){
+ StudyBookSource.assertAllowed();
  if(!questions.length)throw Error("لا توجد أسئلة لهذا التحديد.");
- if(document.fonts&&questions.some(q=>!q.q||!q.a))await Promise.all([document.fonts.load("400 17px StudyArabic"),document.fonts.load("700 19px StudyArabic")]);
+ if(document.fonts)await Promise.all([document.fonts.load("400 17px StudyArabic"),document.fonts.load("700 19px StudyArabic")]);
  const entries=questions.map((x,i)=>x.q&&x.a?{...x,n:i+1}:{...x,n:i+1,q:objectiveAsset(x,false),a:objectiveAsset(x,true)});
  const qPages=[];let batch=[],used=0;for(const e of entries){const h=Math.max(185,e.q.h+65);if(batch.length&&(used+h>850||batch.length===3)){qPages.push(batch);batch=[];used=0;}batch.push(e);used+=h;}if(batch.length)qPages.push(batch);
  const answerPages=[];let group=[],height=0;
@@ -83,7 +85,7 @@ async function render(subject,questions,adapter=browserAdapter()){
   if(headers)ctx.drawImage(headers[Number(page.answer)],0,0,W,176);
   else {ctx.fillStyle="#155b48";ctx.fillRect(0,0,W,135);ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="top";ctx.fillStyle="#fff";ctx.font="bold 31px StudyArabic, Arial";ctx.fillText(page.answer?"نموذج الإجابة والشرح":"اختبار تدريبي",750,20);ctx.font="20px StudyArabic, Arial";ctx.fillText(StudySubjectNames[subject]+(globalThis.StudyProfile?" · "+StudyProfile.label:" · ثاني ثانوي · الفصل الأول"),750,73);ctx.fillStyle="#49665a";ctx.font="16px StudyArabic, Arial";ctx.fillText(page.answer?"راجع الإجابات بعد إكمال الاختبار":"اختر الإجابة أو اكتب حلك في المساحة المخصصة",750,151);}
   ctx.strokeStyle="#d7e3e9";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,1071);ctx.lineTo(750,1071);ctx.stroke();
-  ctx.font="14px Arial, sans-serif";ctx.fillStyle="#526b78";ctx.textAlign="left";ctx.fillText((p+1)+" / "+pages.length,44,1097);
+  ctx.font="14px Arial, sans-serif";ctx.fillStyle="#526b78";ctx.textAlign="left";ctx.fillText((p+1)+" / "+pages.length,44,1097);ctx.direction="rtl";ctx.textAlign="right";ctx.font="14px StudyArabic, Arial";ctx.fillText(page.q.every(q=>q.sourceReview?.status==="skills-reviewed")?"تدريبات مستقلة على مهارات الكتاب (1448هـ) · نسخة مراجعة":"غير موثق مقابل الكتاب المدرسي السعودي (1448هـ)",750,1097);
 
   const entries=page.q;
   if(page.answer){

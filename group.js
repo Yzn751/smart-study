@@ -50,7 +50,7 @@ function teacherView(){mode="teacher";const p=base("لوحة المعلم","أن
  const rooms=read(key,[]);if(rooms.length){add(p,"h3","spaced","اختبارات أنشأتها على هذا الجهاز");for(const r of rooms.slice(0,8)){const row=add(p,"div","groupSaved");add(row,"strong","",r.title+" · "+r.code);button(row,"النتائج","secondary",()=>host(r));}}
  button(p,"تغيير نوع الدخول","textButton",home);
 }
-function createView(){mode="create";const p=base("إنشاء اختبار جماعي","الأسئلة موضوعية فقط؛ التصحيح يتم في قاعدة البيانات.");
+function createView(){if(!StudyBookSource.verifiedRelease){const p=base("الاختبار الجماعي قيد المطابقة","لا يمكن نشر أسئلة المسودات قبل مراجعتها مقابل كتاب الوزارة، طبعة 1448هـ.");button(p,"رجوع","secondary",teacherView);return;}mode="create";const p=base("إنشاء اختبار جماعي","الأسئلة موضوعية فقط؛ التصحيح يتم في قاعدة البيانات.");
  const title=field(p,"اسم الاختبار (اختياري)","text","اختبار الفصل الأول");title.maxLength=100;
  add(p,"h3","formSectionTitle","اختر المادة");
  const subjectGrid=add(p,"div","subjects groupSubjects");let subject=Object.keys(StudySubjectNames)[0];const cards=[];
@@ -103,7 +103,7 @@ function host(item){mode="host";const p=base("لوحة نتائج الاختبا
  button(foot,"تحديث الآن","secondary",refresh);back(p);refresh();poll=setInterval(refresh,5000);
 }
 function start(r,data){mode="student";active={r,data,deadline:Date.now()+Math.max(0,new Date(r.deadline)-new Date(r.server_now))};if(r.closed){const p=base("الاختبار مغلق");add(p,"p","note","أغلق المنشئ الاختبار قبل تسليم إجابتك.");back(p);return;}renderStudent();}
-function renderStudent(){const {r,data,deadline}=active;const p=base(r.title,"اختر الإجابة المناسبة لكل سؤال ثم سلّم الاختبار.");const g=generation;
+function renderStudent(){const {r,data,deadline}=active;const p=base(r.title,"اختر الإجابة المناسبة لكل سؤال ثم سلّم الاختبار. الأسئلة من إعداد منشئ الاختبار أو بنك سابق غير مراجع مقابل طبعة الكتاب.");const g=generation;
  const bar=add(p,"div","groupQuizTop");const clock=add(bar,"strong","groupClock");add(bar,"span","",data.answers.filter(v=>v!==null).length+" / "+r.questions.length+" مجاب");
  const qi=data.order[data.index],q=r.questions[qi];add(p,"h3","groupQuestion","السؤال "+(data.index+1)+" من "+r.questions.length);const prompt=add(p,"p","questionText");StudyUX.content(prompt,q.prompt);prompt.dir="auto";const opts=add(p,"div","groupOptions");for(const i of data.options[qi]){const b=button(opts,q.options[i],data.answers[qi]===i?"groupChoice selected":"groupChoice",()=>{data.answers[qi]=i;write(attemptKey,data);renderStudent();});b.replaceChildren();StudyUX.content(b,q.options[i]);b.dir="auto";b.setAttribute("aria-pressed",String(data.answers[qi]===i));}
  const row=add(p,"div","groupActions");const prev=button(row,"السابق","secondary",()=>{data.index--;write(attemptKey,data);renderStudent();});prev.disabled=data.index===0;const next=button(row,"التالي","primary",()=>{data.index++;write(attemptKey,data);renderStudent();});next.disabled=data.index===data.order.length-1;const st=status(p);
