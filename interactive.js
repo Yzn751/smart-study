@@ -29,7 +29,7 @@ function setView(v,force=false,sync=true){
  $("book-pending-panel").hidden=!locked;
  if(locked){
   const gp=$("book-pending-profile"),gc=$("book-pending-change");
-  if(gp)gp.textContent="الصف والفصل المختاران حاليًا: "+(globalThis.StudyProfile?.label||"غير محدد")+". المحتوى المبني على الكتب متاح حاليًا لأول ثانوي، الفصلين الأول والثاني. إذا كان اختيارك مختلفًا، غيّره من الزر التالي.";
+  if(gp)gp.textContent="الصف والفصل المختاران حاليًا: "+(globalThis.StudyProfile?.label||"غير محدد")+". المحتوى المبني على الكتب متاح حاليًا لأول وثاني ثانوي، الفصلين الأول والثاني. إذا كان اختيارك مختلفًا، غيّره من الزر التالي.";
   if(gc)gc.onclick=()=>globalThis.StudyProfile?.show();
  }
  if(view==="group"&&v!=="group")globalThis.StudyGroup?.leave();

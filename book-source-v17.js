@@ -28,7 +28,18 @@ function normalizeProfile(raw){
   return{stage,grade,term,track:raw.track||"general"};
 }
 function readProfile(){
-  for(const store of[typeof localStorage!=="undefined"?localStorage:null,typeof sessionStorage!=="undefined"?sessionStorage:null]){
+  // Same order as profile.js: URL > cookie > session > local, so a fallback
+  // copy written when storage was full/blocked wins over a stale profile.
+  try{
+    const q=new URLSearchParams(location.search).get("profile");
+    const parts=q?q.split("-"):[];
+    if(parts.length===4){const p=normalizeProfile({stage:parts[0],grade:parts[1],term:parts[2],track:parts[3]});if(p)return p;}
+  }catch{}
+  try{
+    const m=/(?:^|;\s*)smart-study-profile-v8=([^;]*)/.exec(document.cookie||"");
+    if(m){const p=normalizeProfile(JSON.parse(decodeURIComponent(m[1])));if(p)return p;}
+  }catch{}
+  for(const store of[typeof sessionStorage!=="undefined"?sessionStorage:null,typeof localStorage!=="undefined"?localStorage:null]){
     if(!store)continue;
     try{const p=normalizeProfile(JSON.parse(store.getItem("smart-study-profile-v8")||"null"));if(p)return p;}catch{}
   }
@@ -37,7 +48,7 @@ function readProfile(){
 const inVerifiedScope=p=>!!p&&p.stage==="secondary"&&[1,2].includes(p.grade)&&[1,2].includes(p.term);
 const allowed=()=>preview||verifiedRelease||inVerifiedScope(readProfile());
 const isRestricted=view=>restricted.has(view);
-const notice="المصدر المطلوب: الكتاب المدرسي السعودي. لم يُبنَ محتوى هذا الصف أو الفصل على كتابه بعد، فلا تُعرض ملخصات أو أسئلة غير مبنية على الكتاب.";
+const notice="المصدر المطلوب: الكتاب المدرسي السعودي. لم يُبنَ محتوى هذا الصف أو الفصل على كتابه بعد، فلا تُعرض ملخصات أو أسئلة غير مبنية على الكتاب. المتاح حاليًا أول وثاني ثانوي بالفصلين الأول والثاني.";
 const draft="نسخة مراجعة محلية — محتوى غير موثق بعد مقابل كتاب الوزارة.";
 const released="محتوى أول وثاني ثانوي · الفصلان الأول والثاني مبني على الكتب المدرسية السعودية، وطبعة كل مادة موضحة في قسم المصدر داخل دروسها، ولا تُنسب مادة لطبعة 1448هـ إلا إذا كان مصدرها كذلك فعلًا.";
 function description(){return inVerifiedScope(readProfile())?released:preview?draft:notice;}

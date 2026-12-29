@@ -6,9 +6,25 @@ function valid(p){return p&&Object.hasOwn(C.stageGrades,C.stage(p))&&Number.isIn
 // Accept legacy/storage-variant shapes (string grade/term, missing or Arabic
 // stage, "semester" field) by normalizing through the book-source helper.
 const normalize=raw=>globalThis.StudyBookSource?.normalizeProfile?StudyBookSource.normalizeProfile(raw):null;
-try{stored=normalize(JSON.parse(localStorage.getItem(key)||"null"));}catch{}
+// Read order: URL > cookie > session > local. A fallback copy only exists
+// because the newer choice could not be written to the store before it, so
+// it must win over a stale profile left in that store.
+try{const q=new URLSearchParams(location.search).get("profile"),parts=q?q.split("-"):[];if(parts.length===4)stored=normalize({stage:parts[0],grade:parts[1],term:parts[2],track:parts[3]});}catch{}
+if(!valid(stored))try{const m=new RegExp("(?:^|;\\s*)"+key+"=([^;]*)").exec(document.cookie||"");if(m)stored=normalize(JSON.parse(decodeURIComponent(m[1])));}catch{}
 if(!valid(stored))try{stored=normalize(JSON.parse(sessionStorage.getItem(key)||"null"));}catch{}
+if(!valid(stored))try{stored=normalize(JSON.parse(localStorage.getItem(key)||"null"));}catch{}
 if(!valid(stored))stored=null;
+function clearCookie(){try{document.cookie=key+"=; max-age=0; path=/; SameSite=Lax";}catch{}}
+function persist(p){
+ const value=JSON.stringify(p);
+ try{localStorage.setItem(key,value);try{sessionStorage.removeItem(key);}catch{}clearCookie();return"local";}catch{}
+ try{sessionStorage.setItem(key,value);try{localStorage.removeItem(key);}catch{}clearCookie();return"session";}catch{}
+ try{document.cookie=key+"="+encodeURIComponent(value)+"; max-age=15552000; path=/; SameSite=Lax";
+  if(document.cookie.includes(key+"=")){try{localStorage.removeItem(key);}catch{}try{sessionStorage.removeItem(key);}catch{}return"cookie";}}catch{}
+ return null;
+}
+// A choice carried in the URL: try to persist it for the next visit.
+if(stored&&new URLSearchParams(location.search).has("profile"))persist(stored);
 const invite=typeof location!=="undefined"&&/(?:[?&#](?:group|code|join)=\d{6})/.test(location.href);
 const profile={...(stored||fallback),stage:C.stage(stored||fallback)},secondary=profile.stage==="secondary",legacy=secondary&&profile.grade===2&&profile.term===1;
 const scope= C.scope(profile), annual=C.list(profile);
@@ -47,7 +63,7 @@ function show(){
  box.append(gradeHost);
  trackLabel=el("label","","المسار");trackSelect=el("select");trackLabel.htmlFor="profile-track";trackSelect.id="profile-track";const placeholder=el("option","","اختر المسار");placeholder.value="";placeholder.disabled=true;trackSelect.append(placeholder);{const op=el("option","","المسار العام فقط");op.value="general";trackSelect.append(op);}trackSelect.onchange=()=>{draft.track=trackSelect.value;updateConfirmation();};box.append(trackLabel,trackSelect);drawGrades();updateTrack();
  termHost=el("div","profileTermHost");box.append(termHost);drawTerms();confirmation=el("p","profileConfirmation");confirmation.setAttribute("aria-live","polite");box.append(confirmation);
- save=el("button","primary profileContinue","تأكيد وابدأ المذاكرة ←");save.type="button";save.onclick=()=>{if(!valid(draft))return;let ok=false;try{localStorage.setItem(key,JSON.stringify(draft));ok=true;}catch{try{sessionStorage.setItem(key,JSON.stringify(draft));ok=true;}catch{}}if(ok){location.hash="home";location.reload();}else{err.hidden=false;}};const err=el("p","error","تعذر حفظ الاختيار؛ تحقق من إعدادات تخزين المتصفح.");err.hidden=true;box.append(save,err);updateConfirmation();
+ save=el("button","primary profileContinue","تأكيد وابدأ المذاكرة ←");save.type="button";save.onclick=()=>{if(!valid(draft))return;if(persist(draft)){location.hash="home";location.reload();}else{location.href=location.pathname+"?profile="+[draft.stage,draft.grade,draft.term,draft.track].join("-")+"#home";}};const err=el("p","error","تعذر حفظ الاختيار؛ تحقق من إعدادات تخزين المتصفح.");err.hidden=true;box.append(save,err);updateConfirmation();
  if(stored){const cancel=el("button","textButton","رجوع دون تغيير");cancel.type="button";cancel.onclick=()=>{screen.hidden=true;shell.hidden=false;};box.append(cancel);}screen.append(box);window.scrollTo(0,0);
 }
 function setup(){
