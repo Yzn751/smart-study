@@ -63,7 +63,7 @@
 <script defer src="./app.js?v=25"></script>
 <style>
 /* Welcome screen: first visit only, under one second. */
-.appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss .7s linear forwards}
+.appSplash{position:fixed;inset:0;z-index:9999;pointer-events:none;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss .7s linear forwards}
 .appSplashContent{display:flex;flex-direction:column;align-items:center;gap:22px}
 .appSplashMark{width:104px;height:104px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff54;border-radius:28px;box-shadow:0 14px 40px #052e2b46;font-size:72px;font-weight:700;line-height:1}
 .appSplashName{font-size:clamp(29px,7vw,44px);font-weight:700;line-height:1.3;letter-spacing:0}
@@ -79,7 +79,56 @@
     
   </div>
 </div>
-<script>try{localStorage.setItem("ss-welcome-v11","1")}catch{};addEventListener("DOMContentLoaded",()=>document.getElementById("app-splash")?.remove(),{once:true});setTimeout(()=>document.getElementById("app-splash")?.remove(),15000)</script>
+<style>button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}</style>
+<script>
+try{localStorage.setItem("ss-welcome-v11","1")}catch(e){}
+/* Safari: pointer-events inside keyframes is unreliable, and DOMContentLoaded
+   waits for every deferred script (~20MB). The splash must never block taps:
+   it is pointer-events:none in CSS and removed on a short timer. */
+setTimeout(function(){var el=document.getElementById("app-splash");if(el)el.remove()},800);
+/* Queue navigation taps that arrive before app.js (last deferred script) binds. */
+window.__pendingView=null;
+document.addEventListener("click",function(e){
+  if(window.StudyNav&&window.StudyNav.go)return;
+  var t=e.target&&e.target.closest?e.target.closest("[data-view]"):null;
+  if(t)window.__pendingView=t.getAttribute("data-view");
+},true);
+var __pvTimer=setInterval(function(){
+  if(window.StudyNav&&window.StudyNav.go){
+    clearInterval(__pvTimer);
+    if(window.__pendingView){var v=window.__pendingView;window.__pendingView=null;try{window.StudyNav.go(v)}catch(e){}}
+  }
+},300);
+setTimeout(function(){clearInterval(__pvTimer)},60000);
+/* Update check: GitHub Pages caches HTML ~10min and an installed PWA can keep
+   an old page alive indefinitely. Poll version.json (no-store) on load, focus
+   and return-from-background; offer one-tap reload when a newer build exists.
+   Student data in localStorage is untouched. Bump APP_VERSION here and in
+   version.json on every publish. */
+window.APP_VERSION="2026-12-29-1";
+(function(){
+  var last=0,shown=false;
+  function check(){
+    var now=Date.now(); if(shown||now-last<60000)return; last=now;
+    fetch("./version.json?t="+now,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d||!d.version||d.version===window.APP_VERSION||shown)return;
+      shown=true;
+      var bar=document.createElement("div");
+      bar.setAttribute("role","alert");
+      bar.style.cssText="position:fixed;inset-inline:12px;bottom:12px;z-index:10000;background:#0b5540;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:Tahoma,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+      var txt=document.createElement("span");txt.textContent="نزل تحديث جديد للتطبيق";
+      var btn=document.createElement("button");btn.type="button";btn.textContent="حدّث الآن";
+      btn.style.cssText="background:#fff;color:#0b5540;border:0;border-radius:10px;padding:10px 16px;font-weight:700;touch-action:manipulation";
+      btn.onclick=function(){var u=new URL(location.href);u.searchParams.set("upd",d.version);location.replace(u.toString())};
+      bar.appendChild(txt);bar.appendChild(btn);document.body.appendChild(bar);
+    }).catch(function(){});
+  }
+  addEventListener("load",check);
+  addEventListener("focus",check);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  addEventListener("pageshow",function(e){if(e.persisted)check()});
+})();
+</script>
 <section class="profileScreen" id="profile-screen" hidden></section>
 <main class="shell">
 <header class="header"><button type="button" class="brand" data-view="home" aria-label="الرئيسية"><img class="logo" src="./icon-v71.png" alt=""><div><h1>المذاكر الذكي</h1><p id="profile-label">المرحلة الثانوية</p></div></button><button type="button" id="profile-change" class="profileChange">تغيير الصف</button><button type="button" class="searchShortcut" data-view="search" aria-label="البحث الشامل">بحث <span aria-hidden="true">⌕</span></button></header>
