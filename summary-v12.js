@@ -110,13 +110,14 @@ function sections(s,l,mode,old){
   const diagramSecs=diagrams.map(d=>sec("رسم توضيحي: "+d.title,"diagram",[{diagram:d}]));
   const mistakes=g.commonMistakes&&g.commonMistakes.length?sec("أخطاء شائعة","mistake",bullets(g.commonMistakes)):null;
   const review=g.questions&&g.questions.length?sec("تأكد من فهمك · اضغط لكشف الإجابة","review",g.questions.slice(0,mode==="full"?4:2).map(q=>({review:{prompt:q.q,answer:q.choices[q.answerIndex],explanation:q.explanation}}))):null;
-  if(mode==="cram")return [sec(l.title+" · الزنقة","key",bullets(g.cram)),...(laws?[laws]:[]),src].filter(Boolean);
+  const talil=g.talil&&g.talil.length?sec("أسئلة تعليل محلولة · اضغط لكشف الإجابة","review",g.talil.map(q=>({review:{prompt:q.q,answer:q.answer,explanation:""}}))):null;
+  if(mode==="cram")return [sec(l.title+" · الزنقة","key",bullets(g.cram)),...(g.talil?[]:(laws?[laws]:[])),src].filter(Boolean);
   if(mode==="short"){const t=(g.summaryComprehensive||[]).map(x=>g1Table(x.table)).find(Boolean);
-   return [sec(l.title+" · ملخص مختصر","key",bullets(g.summaryBrief)),...(diagramSecs.slice(0,1)),...(t?[sec("جدول مقارنة: "+t.title,"table",[{table:t}])]:[]),...(terms?[terms]:[]),...(laws?[laws]:[]),...(review?[review]:[]),src].filter(Boolean);}
+   return [sec(l.title+" · ملخص مختصر","key",bullets(g.summaryBrief)),...(diagramSecs.slice(0,1)),...(t?[sec("جدول مقارنة: "+t.title,"table",[{table:t}])]:[]),...(g.talil?[]:[...(terms?[terms]:[]),...(laws?[laws]:[])]),...(talil?[talil]:[]),...(g.talil?[]:(review?[review]:[])),src].filter(Boolean);}
   const body=(g.summaryComprehensive||[]).flatMap(x=>{const t=g1Table(x.table);
    return [sec(x.heading||l.title,"concept",[x.body]),...(t?[sec("جدول مقارنة: "+t.title,"table",[{table:t}])]:[])];});
   const objectives=g.objectives&&g.objectives.length?sec("أهداف الدرس","goal",bullets(g.objectives)):null;
-  return [...(objectives?[objectives]:[]),...body,...diagramSecs,...(terms?[terms]:[]),...(laws?[laws]:[]),...(mistakes?[mistakes]:[]),...(review?[review]:[]),src].filter(Boolean);
+  return [...(objectives?[objectives]:[]),...body,...diagramSecs,...(terms?[terms]:[]),...(laws?[laws]:[]),...(mistakes?[mistakes]:[]),...(talil?[talil]:[]),...(review?[review]:[]),src].filter(Boolean);
  }
  const fresh=l.v13;
  if(fresh){
