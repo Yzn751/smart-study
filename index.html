@@ -42,7 +42,7 @@
 <script defer src="./text-summary.js?v=8"></script>
 <script defer src="./all-subjects-v10.js?v=10"></script>
 <script defer src="./foundation-visual-v13.js?v=13"></script>
-<script defer src="./summary-v12.js?v=23"></script>
+<script defer src="./summary-v12.js?v=24"></script>
 <script defer src="./summary-v10.js?v=19"></script>
 <script defer src="./ux-v11.js?v=12"></script>
 <script defer src="./dashboard.js?v=23"></script>
@@ -55,11 +55,11 @@
 <script defer src="./content-g1s1.js?v=1"></script>
 <script defer src="./content-g1s2-data.js?v=1"></script>
 <script defer src="./content-g1s2.js?v=1"></script>
-<script defer src="./content-g2s1-data.js?v=1"></script>
+<script defer src="./content-g2s1-data.js?v=2"></script>
 <script defer src="./content-g2s1.js?v=1"></script>
-<script defer src="./content-g2s2-data.js?v=1"></script>
+<script defer src="./content-g2s2-data.js?v=2"></script>
 <script defer src="./content-g2s2.js?v=1"></script>
-<script defer src="./app.js?v=22"></script>
+<script defer src="./app.js?v=23"></script>
 <style>
 /* Welcome screen: first visit only, under one second. */
 .appSplash{position:fixed;inset:0;z-index:9999;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 36%,#1b8b68 0%,#147858 48%,#0b5540 100%);color:white;font-family:Tahoma,Arial,sans-serif;text-align:center;animation:splashDismiss .7s linear forwards}
@@ -78,14 +78,14 @@
     
   </div>
 </div>
-<script>try{if(localStorage.getItem("ss-welcome-v11"))document.getElementById("app-splash").remove();else localStorage.setItem("ss-welcome-v11","1")}catch{};setTimeout(()=>document.getElementById("app-splash")?.remove(),750)</script>
+<script>try{localStorage.setItem("ss-welcome-v11","1")}catch{};addEventListener("DOMContentLoaded",()=>document.getElementById("app-splash")?.remove(),{once:true});setTimeout(()=>document.getElementById("app-splash")?.remove(),15000)</script>
 <section class="profileScreen" id="profile-screen" hidden></section>
 <main class="shell">
 <header class="header"><button type="button" class="brand" data-view="home" aria-label="الرئيسية"><img class="logo" src="./icon-v71.png" alt=""><div><h1>المذاكر الذكي</h1><p id="profile-label">المرحلة الثانوية</p></div></button><button type="button" id="profile-change" class="profileChange">تغيير الصف</button><button type="button" class="searchShortcut" data-view="search" aria-label="البحث الشامل">بحث <span aria-hidden="true">⌕</span></button></header>
 <nav class="featureNav mainNav" aria-label="أقسام التطبيق"><button type="button" class="navActive" id="nav-study" data-view="home">الرئيسية</button><button type="button" id="nav-summary" data-view="summary">الملخصات</button><button type="button" id="nav-exams" data-view="exams">الاختبارات</button><button type="button" id="nav-progress" data-view="progress">مستواي</button><button type="button" id="nav-tools" data-view="tools">الأدوات</button><button type="button" id="nav-search" data-view="search">البحث</button></nav>
 <section id="book-policy-banner" class="panel" role="status"><strong>مصادر المحتوى: الكتب المدرسية السعودية فقط</strong><p id="book-policy-text" class="note"></p></section>
 <div id="page-breadcrumb" class="pageBreadcrumb" hidden><button type="button" id="back-page">→ رجوع</button><span id="page-name"></span></div>
-<section id="home-panel" class="homePage" hidden>
+<section id="home-panel" class="homePage">
 <div class="schoolScopeBanner"><div><strong>توزيع مدرستي</strong><p id="scope-home-note" class="note"></p></div><button id="home-school-scope" class="secondary" type="button">تحديد المواد والفصول</button></div><div class="hero"><div><p class="heroLabel" id="hero-profile">المرحلة الثانوية</p><h2>ذاكر بطريقتك.</h2><p>ملخصات، اختبارات ومراجعة سريعة في مكان واحد.</p><button type="button" class="heroButton" data-view="summary">ابدأ المذاكرة</button></div><div class="heroArt" aria-hidden="true"><img src="./subject-math.png" alt=""><img src="./subject-physics.png" alt=""><img src="./feature-exam.png" alt=""></div></div>
 <div id="resume-card"></div><div id="quick-home"></div>
 <div class="pageSectionHeading"><h2>وش تبي تذاكر؟</h2></div>
